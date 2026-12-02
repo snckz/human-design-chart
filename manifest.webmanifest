@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b2a2c",
-  "theme_color": "#0b2a2c",
+  "background_color": "#06171a",
+  "theme_color": "#06171a",
   "description": "Human Design Chart berechnen und verstehen.",
   "icons": [
     {
