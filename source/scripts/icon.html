@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><body style="margin:0;background:#0b2a2c">
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="bg" cx=".62" cy=".32" r=".9"><stop offset="0" stop-color="#16494a"/><stop offset=".6" stop-color="#0b2a2c"/><stop offset="1" stop-color="#061a1c"/></radialGradient>
+<linearGradient id="bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6efe1"/><stop offset="1" stop-color="#dccfb5"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="none" stroke="#ebe4d6" stroke-opacity=".28" stroke-width="5"><circle cx="512" cy="512" r="400"/><circle cx="512" cy="512" r="352"/></g>
+<g stroke="#ebe4d6" stroke-opacity=".28" stroke-width="3">
+<script>/* tick marks */</script>
+</g>
+<g id="ticks"></g>
+<path d="M512 250 L600 380 H424 Z" fill="url(#bone)"/>
+<path d="M424 405 H600 L512 535 Z" fill="none" stroke="#ebe4d6" stroke-opacity=".55" stroke-width="7" stroke-linejoin="round"/>
+<rect x="452" y="560" width="120" height="120" rx="16" fill="url(#bone)"/>
+<path d="M512 690 L566 744 L512 798 L458 744 Z" fill="none" stroke="#ebe4d6" stroke-opacity=".55" stroke-width="7"/>
+<line x1="512" y1="535" x2="512" y2="560" stroke="#ff6b5b" stroke-width="14" stroke-linecap="round"/>
+<line x1="512" y1="380" x2="512" y2="405" stroke="#ebe4d6" stroke-width="14" stroke-linecap="round"/>
+<circle cx="512" cy="620" r="22" fill="#ff6b5b"/>
+</svg>
+<script>const g=document.getElementById('ticks');let s='';for(let i=0;i<64;i++){const a=i/64*Math.PI*2,c=Math.cos(a),n=Math.sin(a);s+=`<line x1="${512+352*c}" y1="${512+352*n}" x2="${512+400*c}" y2="${512+400*n}" stroke="#ebe4d6" stroke-opacity=".22" stroke-width="3"/>`}
+[[12,'#ff6b5b'],[27,'#ebe4d6'],[45,'#ff6b5b'],[55,'#ebe4d6']].forEach(([i,col])=>{const a=(i+.5)/64*Math.PI*2;s+=`<circle cx="${512+430*Math.cos(a)}" cy="${512+430*Math.sin(a)}" r="16" fill="${col}"/>`});g.innerHTML=s;</script>
+</body></html>
