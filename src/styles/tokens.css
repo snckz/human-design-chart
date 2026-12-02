@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Design-Tokens – Human Design Chart (Cosmic Luxury · Premium Minimalism)
+   Alle Gestaltungswerte zentral. Komponenten verwenden nur diese Variablen.
+   ========================================================================== */
+:root {
+  /* Farben – Dark (Standard) */
+  --c-bg: #080D1C;
+  --c-navy: #111B32;
+  --c-surface: #151F30;
+  --c-elevated: #1B2639;
+  --c-gold: #C9A66B;
+  --c-gold-light: #EAD6AB;
+  --c-on-gold: #14130F;
+  --c-text: #F5F1E8;
+  --c-text-2: #A7B1C2;
+  --c-muted: #748197;
+  --c-border: #29364A;
+  --c-border-soft: rgba(255, 255, 255, 0.06);
+  --c-success: #75B69A;
+  --c-warning: #D9B16C;
+  --c-error: #D97575;
+  --c-overlay: rgba(4, 7, 15, 0.62);
+
+  /* Fachliche Human-Design-Farben (unabhängig vom UI-Akzent) */
+  --hd-personality: #F5F1E8;   /* bewusst */
+  --hd-design: #D2574E;        /* unbewusst */
+  --hd-transit: #6FA3D8;
+  --hd-person-b: #6FA3D8;
+  --hd-center-def: #CDB27E;    /* definiertes Zentrum (Cosmic) */
+  --hd-center-def-ink: #14182A;
+  --hd-center-undef: #121B2C;
+  --hd-center-line: #3A475E;
+  --hd-channel: #233047;
+  --hd-gate-ink: #8693A8;
+
+  /* Typografie */
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-symbols: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif;
+  --fs-xs: 12px; --fs-sm: 13.5px; --fs-md: 15.5px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 34px;
+  --fw-regular: 420; --fw-medium: 520; --fw-semibold: 600;
+  --lh-tight: 1.15; --lh-body: 1.55;
+  --ls-tight: -0.02em; --ls-caps: 0.14em;
+
+  /* Abstände (4er-Raster) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  /* Radien */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* Rahmen, Schatten, Transparenz */
+  --border: 1px solid var(--c-border);
+  --border-soft: 1px solid var(--c-border-soft);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-sheet: 0 -16px 48px rgba(0, 0, 0, 0.45);
+  --alpha-hover: rgba(255, 255, 255, 0.04);
+  --alpha-press: rgba(255, 255, 255, 0.08);
+  --gold-tint: rgba(201, 166, 107, 0.12);
+
+  /* Bewegung */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms; --dur: 240ms; --dur-slow: 420ms;
+
+  /* Ebenen */
+  --z-header: 20; --z-nav: 30; --z-overlay: 40; --z-sheet: 41; --z-toast: 60; --z-splash: 100;
+
+  /* Layout & Touch */
+  --touch: 44px;
+  --nav-h: 64px;
+  --sidebar-w: 248px;
+  --content-max: 1180px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  color-scheme: dark;
+}
+/* Breakpoints (für Media Queries dokumentiert): sm 600px · md 900px · lg 1180px */
+
+/* Light Mode: warmes Elfenbein, mitternachtsblauer Text, Champagner-Akzent – kein invertiertes Dark */
+:root[data-theme='light'] {
+  --c-bg: #F6F2EA;
+  --c-navy: #EFE8DA;
+  --c-surface: #FFFDF8;
+  --c-elevated: #FBF7EF;
+  --c-gold: #A5803F;
+  --c-gold-light: #8A6A33;
+  --c-on-gold: #FFFDF8;
+  --c-text: #111B32;
+  --c-text-2: #4A5468;
+  --c-muted: #737C8E;
+  --c-border: #E4DBCB;
+  --c-border-soft: rgba(17, 27, 50, 0.06);
+  --c-overlay: rgba(17, 27, 50, 0.28);
+  --hd-personality: #1A2236;
+  --hd-design: #C2413A;
+  --hd-transit: #2F6FB0;
+  --hd-person-b: #2F6FB0;
+  --hd-center-def: #D8BF8C;
+  --hd-center-def-ink: #1A2236;
+  --hd-center-undef: #FFFDF8;
+  --hd-center-line: #C9BDA6;
+  --hd-channel: #E9E1D1;
+  --hd-gate-ink: #8A8F9C;
+  --shadow-1: 0 1px 2px rgba(17, 27, 50, 0.04), 0 8px 24px rgba(17, 27, 50, 0.06);
+  --shadow-sheet: 0 -12px 40px rgba(17, 27, 50, 0.14);
+  --alpha-hover: rgba(17, 27, 50, 0.04);
+  --alpha-press: rgba(17, 27, 50, 0.07);
+  --gold-tint: rgba(165, 128, 63, 0.12);
+  color-scheme: light;
+}
+:root[data-text='large'] { --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 20px; --fs-xl: 24px; --fs-2xl: 30px; --fs-3xl: 36px; }
