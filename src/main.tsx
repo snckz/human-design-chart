@@ -6,6 +6,7 @@ import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import './styles/tokens.css';
 import './styles/app.css';
+import './styles/glass.css';
 import { App } from './App';
 
 // Dezenter, statischer Sternenhimmel (deterministisch, keine Daueranimation)

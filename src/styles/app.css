@@ -163,7 +163,7 @@ p { margin: 0 0 var(--s-3); }
 .field input:focus, .field select:focus { border-color: var(--c-gold); outline: none; box-shadow: 0 0 0 3px var(--gold-tint); }
 .field .hint { font-size: var(--fs-xs); color: var(--c-muted); margin-top: 6px; }
 .field .err { font-size: var(--fs-sm); color: var(--c-error); margin-top: 6px; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
 .check { display: flex; gap: var(--s-3); align-items: center; min-height: var(--touch); font-size: var(--fs-sm); color: var(--c-text-2); cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--c-gold); }
 .suggest { margin: 6px 0 0; padding: 4px; list-style: none; border: var(--border); border-radius: var(--r-md); background: var(--c-elevated); max-height: 220px; overflow: auto; }
@@ -277,7 +277,7 @@ th { color: var(--c-muted); font-weight: var(--fw-medium); font-size: var(--fs-x
 .mini .bgwrap { border-radius: var(--r-md); }
 
 /* Zweispaltiges Desktop-Layout */
-.split { display: grid; gap: var(--s-5); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
 @media (min-width: 1100px) { .split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } .split .sticky { position: sticky; top: 76px; } }
 
 /* Onboarding */
@@ -387,7 +387,7 @@ button.tag { background: none; cursor: pointer; font-family: inherit; }
 /* ---- Zurückwischen vom linken Rand (lib/edgeBack.ts) – wie im Beyblade X Planer ----
    Unter der Unterseite liegt das Mehr-Menü bereit; sichtbar nur während der Geste (is-peek). */
 .edge-stack { display: grid; grid-template: 1fr / minmax(0, 1fr); }
-.edge-stack > * { grid-area: 1 / 1; min-width: 0; }
+.edge-stack > * { grid-area: 1 / 1; min-width: 0; width: 100%; } /* volle Breite trotz margin:auto (sonst wächst die Seite mit ihrem Inhalt) */
 .edge-under { visibility: hidden; pointer-events: none; opacity: calc(1 - var(--edge-dim, 1) * .55); align-self: start; }
 .edge-under.is-peek { visibility: visible; }
 .edge-stack:has(.edge-under.is-peek) > main.content {

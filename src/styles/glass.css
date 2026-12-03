@@ -1,0 +1,171 @@
+/* =========================================================================
+   Liquid Glass – Prinzip wie im Beyblade X Planer (und Apples Liquid Glass):
+   Glas nur für die Bedien-Ebene, die über dem Inhalt schwebt (Kopfzeile, Tab-Leiste, Werkzeugleisten, Fenster).
+   Inhalte liegen auf ruhigen, matten, leicht erhabenen Flächen. Champagner-Gold bleibt Akzent, nie Fläche.
+   ========================================================================= */
+:root {
+  --glass-fill: linear-gradient(180deg, rgba(34, 45, 70, .70), rgba(13, 19, 35, .84));
+  --glass-fill-solid: linear-gradient(180deg, #1E2943, #0F1628);
+  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .03) 66%, rgba(234, 214, 171, .26));
+  --glass-blur: blur(22px) saturate(1.6);
+  --glass-shadow: 0 18px 36px -16px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
+  --glass-on: rgba(255, 255, 255, .11);
+  --glass-on-rim: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .25);
+  --surface-raise: linear-gradient(180deg, #172238 0%, #121B2D 100%);
+  --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, .055), 0 1px 0 rgba(0, 0, 0, .45), 0 22px 38px -28px #000;
+  --hair: rgba(255, 255, 255, .065);
+  --veil: rgba(8, 13, 28, .92);
+  --nav-h: 66px;
+  --nav-gap: max(10px, calc(var(--safe-b) - 12px));
+}
+:root[data-theme='light'] {
+  --glass-fill: linear-gradient(180deg, rgba(255, 254, 250, .80), rgba(244, 238, 226, .88));
+  --glass-fill-solid: linear-gradient(180deg, #FFFEFA, #F3EDE2);
+  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .35) 40%, rgba(17, 27, 50, .07) 70%, rgba(165, 128, 63, .32));
+  --glass-shadow: 0 16px 34px -18px rgba(17, 27, 50, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --glass-on: rgba(17, 27, 50, .07);
+  --glass-on-rim: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(17, 27, 50, .08);
+  --surface-raise: linear-gradient(180deg, #FFFEFB 0%, #FBF7EF 100%);
+  --shadow-raise: inset 0 1px 0 #fff, 0 1px 2px rgba(17, 27, 50, .05), 0 18px 32px -26px rgba(17, 27, 50, .3);
+  --hair: rgba(17, 27, 50, .08);
+  --veil: rgba(246, 242, 234, .94);
+}
+
+/* ---- Hintergrund: leiser Champagner-Schein von oben über dem Nachthimmel ---- */
+.sky { background:
+  radial-gradient(90% 38% at 50% -8%, rgba(201, 166, 107, .11), rgba(201, 166, 107, 0) 70%),
+  radial-gradient(120% 70% at 50% -10%, var(--c-navy) 0%, var(--c-bg) 60%); }
+:root[data-theme='light'] .sky { background:
+  radial-gradient(90% 38% at 50% -8%, rgba(165, 128, 63, .10), rgba(165, 128, 63, 0) 70%),
+  radial-gradient(120% 70% at 50% -10%, var(--c-navy) 0%, var(--c-bg) 60%); }
+
+/* ---- Kopfzeile: Glas ---- */
+.header {
+  background: color-mix(in srgb, var(--c-bg) 58%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--hair);
+}
+.header .iconbtn { border-radius: 50%; }
+.header .iconbtn:not(:empty) { background: var(--glass-fill) padding-box, var(--glass-rim) border-box; border: 1px solid transparent; width: 40px; height: 40px; justify-self: center; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .6); }
+.header .iconbtn svg { width: 19px; height: 19px; }
+
+/* ---- Tab-Leiste: schwebende Glas-Pille ---- */
+.tabbar {
+  left: 50%; right: auto; bottom: var(--nav-gap); transform: translateX(-50%);
+  width: min(430px, calc(100% - 24px)); height: var(--nav-h); padding: 5px; gap: 2px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch;
+  border-radius: var(--r-pill); border: 1px solid transparent;
+  background: var(--glass-fill) padding-box, var(--glass-rim) border-box;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+/* Schleier hinter der Leiste: Inhalt verschwindet weich, nichts scheint unruhig durch */
+.tabbar::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: -50vw; right: -50vw; top: -30px; bottom: calc(-1 * var(--nav-gap) - 2px);
+  background: linear-gradient(180deg, transparent, var(--veil) 62%, var(--c-bg));
+}
+.tabbar a {
+  min-height: 0; padding: 0; gap: 1px; align-content: center; border-radius: var(--r-pill);
+  color: var(--c-muted); font-size: 10.5px; font-weight: var(--fw-semibold); letter-spacing: .01em;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform 120ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar a svg { width: 21px; height: 21px; stroke-width: 1.7; transition: transform var(--dur) var(--ease); }
+.tabbar a[aria-current='page'] { color: var(--c-text); background: var(--glass-on); box-shadow: var(--glass-on-rim); }
+.tabbar a[aria-current='page'] svg { color: var(--c-gold); transform: translateY(-1px); }
+.tabbar a[aria-current='page']::before { content: none; }
+.tabbar a:active { background: var(--glass-on); transform: scale(.95); }
+/* Während einer Wischgeste kein teures Neu-Weichzeichnen: gleiche Optik, aber deckend */
+html.is-swiping .tabbar, :root:has(.edge-dragging) .tabbar { background: var(--glass-fill-solid) padding-box, var(--glass-rim) border-box; }
+html.is-swiping .header, :root:has(.edge-dragging) .header { background: var(--c-bg); }
+.content { padding-bottom: calc(var(--nav-h) + var(--nav-gap) + var(--s-8)); }
+.toast { bottom: calc(var(--nav-h) + var(--nav-gap) + var(--s-3)); }
+
+/* ---- Fenster (Sheets): erhöhte Fläche mit feinem Champagner-Rand oben ---- */
+.sheet {
+  border: 1px solid transparent; border-bottom: 0;
+  background: linear-gradient(180deg, var(--c-elevated), var(--c-surface) 46%) padding-box,
+    linear-gradient(180deg, rgba(234, 214, 171, .34), rgba(255, 255, 255, .07) 22%, rgba(255, 255, 255, .02) 60%) border-box;
+  box-shadow: 0 -30px 70px -30px rgba(0, 0, 0, .9);
+}
+:root[data-theme='light'] .sheet { background: linear-gradient(180deg, #FFFEFB, var(--c-surface) 46%) padding-box, linear-gradient(180deg, rgba(165, 128, 63, .35), rgba(17, 27, 50, .06) 22%, transparent 60%) border-box; box-shadow: 0 -24px 60px -28px rgba(17, 27, 50, .35); }
+.sheet .grab { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.overlay { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+/* ---- Schwebende Werkzeugleisten: Glas ---- */
+.toolbar { width: fit-content; margin: var(--s-3) auto 0; padding: 5px; gap: 4px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; box-shadow: var(--glass-shadow); }
+.toolbar .iconbtn.round, .fullbar .iconbtn.round { width: 42px; height: 42px; border: 0; background: transparent; color: var(--c-text); }
+.toolbar .iconbtn.round:active, .fullbar .iconbtn.round:active { background: var(--glass-on); }
+.toolbar .iconbtn svg, .fullbar .iconbtn svg { width: 19px; height: 19px; }
+.fullbar { padding: 5px; gap: 4px; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.three-tools .iconbtn { border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+/* ---- Inhalt: matte, leicht erhabene Flächen ---- */
+.card, .list, .fact, .hero-fact, .facts-table, .pcol, .empty {
+  background: var(--surface-raise); border: 1px solid var(--hair); box-shadow: var(--shadow-raise);
+}
+.card.flat { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.list .row + .row, .facts-table > div { border-top-color: var(--hair); }
+.row .ic { background: linear-gradient(180deg, rgba(201, 166, 107, .18), rgba(201, 166, 107, .08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); border-radius: 11px; }
+:root[data-theme='light'] .row .ic { background: linear-gradient(180deg, rgba(165, 128, 63, .16), rgba(165, 128, 63, .07)); }
+
+/* Energietyp: die wichtigste Kachel bekommt einen feinen Champagner-Rand */
+.hero-fact {
+  padding: var(--s-5) var(--s-4); border: 1px solid transparent;
+  background: var(--surface-raise) padding-box, linear-gradient(135deg, rgba(234, 214, 171, .55), rgba(234, 214, 171, .08) 35%, rgba(255, 255, 255, .04) 70%, rgba(234, 214, 171, .22)) border-box;
+}
+:root[data-theme='light'] .hero-fact { background: var(--surface-raise) padding-box, linear-gradient(135deg, rgba(165, 128, 63, .55), rgba(165, 128, 63, .1) 35%, rgba(17, 27, 50, .05) 70%, rgba(165, 128, 63, .25)) border-box; }
+.hero-fact .k { text-transform: uppercase; letter-spacing: .14em; font-size: 10.5px; font-weight: var(--fw-semibold); color: var(--c-gold); }
+.hero-fact .v { font-size: 30px; margin-top: 2px; }
+.hero-fact .chev { background: var(--glass-on); border-color: var(--hair); }
+.fact { padding: var(--s-3) var(--s-3) var(--s-4); }
+.fact .k { text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: var(--fw-semibold); }
+.fact .v { font-size: 15px; margin-top: 4px; }
+
+/* Kennzahlen als eigene Karte */
+.stats { border: 1px solid var(--hair); border-radius: var(--r-lg); background: var(--surface-raise); box-shadow: var(--shadow-raise); padding: var(--s-4) var(--s-2); }
+.stats div + div { border-left-color: var(--hair); }
+.stats b { font-size: 32px; color: var(--c-text); }
+.stats span { color: var(--c-muted); }
+
+/* Abschnittstitel: ruhige Versalien mit Gold-Strich */
+.section > h2 { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--c-muted); font-weight: var(--fw-semibold); }
+.section > h2::before { content: ''; width: 14px; height: 1px; background: var(--c-gold); opacity: .8; }
+
+/* ---- Segmentschalter und Chips: Glas-Schiene, gewählte Option als helle Pille ---- */
+.seg { padding: 4px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--c-bg) 55%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+:root[data-theme='light'] .seg { background: rgba(17, 27, 50, .05); box-shadow: inset 0 1px 2px rgba(17, 27, 50, .08); }
+.seg button { transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.seg button[aria-pressed='true'] { background: linear-gradient(180deg, #2A3753, #1D2840); color: var(--c-gold-light); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 4px 12px -4px rgba(0, 0, 0, .6); }
+:root[data-theme='light'] .seg button[aria-pressed='true'] { background: #fff; color: var(--c-text); box-shadow: 0 1px 2px rgba(17, 27, 50, .1), 0 6px 14px -8px rgba(17, 27, 50, .3); }
+.chip { background: var(--surface-raise); border-color: var(--hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--c-gold) 70%, transparent); background: linear-gradient(180deg, rgba(201, 166, 107, .2), rgba(201, 166, 107, .08)); }
+
+/* ---- Hauptaktion: Champagner mit Lichtkante statt flacher Fläche ---- */
+.btn { background: var(--surface-raise); border-color: var(--hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.primary { background: linear-gradient(180deg, #D8B87F, var(--c-gold)); border-color: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 26px -14px rgba(201, 166, 107, .75); }
+:root[data-theme='light'] .btn.primary { background: linear-gradient(180deg, #B48E4C, var(--c-gold)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 22px -14px rgba(165, 128, 63, .8); }
+
+/* ---- Chart: Bodygraph größer, Planetenspalten leichter ---- */
+.chart-grid { grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
+@media (min-width: 420px) { .chart-grid { grid-template-columns: 54px minmax(0, 1fr) 54px; } }
+@media (min-width: 600px) { .chart-grid { grid-template-columns: 96px minmax(0, 1fr) 96px; gap: var(--s-4); } }
+@media (min-width: 900px) { .chart-grid { grid-template-columns: 120px minmax(0, 1fr) 120px; gap: var(--s-5); } }
+.pcol { background: transparent; box-shadow: none; border-color: var(--hair); }
+.pcol button { padding: 4px 3px; font-size: 12px; }
+@media (min-width: 600px) { .pcol button { font-size: 14px; padding: 5px 9px; } }
+
+/* Lesbarkeit von Glas: Wer weniger Transparenz will (Systemeinstellung), bekommt deckende Flächen */
+@media (prefers-reduced-transparency: reduce) {
+  .header, .tabbar, .fullbar, .toolbar, .three-tools .iconbtn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar, .fullbar, .toolbar { background: var(--glass-fill-solid) padding-box, var(--glass-rim) border-box; }
+  .header { background: var(--c-bg); }
+}
+@media (min-width: 900px) { .tabbar { display: none; } .content { padding-bottom: var(--s-10); } }
+
+/* Kopfzeile links: Logo in derselben Glas-Kugel wie der Profil-Knopf rechts (Symmetrie) */
+.header .brandless { display: grid; place-items: center; justify-self: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .6); }
+.header .brandless svg { width: 22px; height: 22px; }
+.header > .iconbtn:first-child { width: 40px; height: 40px; justify-self: center; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; }
