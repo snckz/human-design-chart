@@ -23,9 +23,9 @@ async def main():
         # 3) Validierung: unbekannter Ort
         await pg.goto(U + '#profile'); await pg.wait_for_timeout(500)
         await pg.get_by_role('button', name='Neues Profil').first.tap(); await pg.wait_for_timeout(500)
-        await pg.fill('#pf-name', 'X'); await pg.fill('#pf-date', '1999-01-01'); await pg.fill('#pf-time', '10:00'); await pg.fill('#pf-place', 'Atlantis'); await pg.locator('#pf-name').focus(); await pg.wait_for_timeout(250)
+        await pg.fill('#pf-name', 'X'); await pg.fill('#pf-date', '1999-01-01'); await pg.fill('#pf-time', '10:00'); await pg.fill('#pf-place', 'Qwertzhausen'); await pg.locator('#pf-name').focus(); await pg.wait_for_timeout(250)
         await pg.get_by_role('button', name='Profil anlegen').tap(); await pg.wait_for_timeout(300)
-        check('Unbekannter Ort wird abgelehnt', 'Ort nicht in der Liste' in await pg.inner_text('.sheet'))
+        check('Unbekannter Ort wird abgelehnt', 'Ort nicht gefunden' in await pg.inner_text('.sheet'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
         check('Escape schließt Sheet', await pg.locator('.sheet').count() == 0)
         # 4) Modi Design/Persönlichkeit

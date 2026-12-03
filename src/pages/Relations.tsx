@@ -8,7 +8,7 @@ import { openCenter, openChannel, openGate } from '../ui/details';
 import { chartFor, useStore, type Profile } from '../lib/store';
 import { go } from '../lib/router';
 
-const KINDS: [ChannelKind, string, string][] = [
+export const KINDS: [ChannelKind, string, string][] = [
   ['electromagnetic', 'Elektromagnetisch', 'Jede Person bringt ein Tor mit – gemeinsam entsteht der ganze Kanal. Oft als Anziehung erlebt, manchmal auch als Reibung.'],
   ['companionship', 'Begleitung', 'Beide haben diesen Kanal. Das schafft Vertrautheit und gegenseitiges Verständnis in diesem Thema.'],
   ['dominance', 'Dominanz', 'Nur eine Person hat den Kanal, die andere keines der Tore. Die zweite erlebt dieses Thema über die erste.'],

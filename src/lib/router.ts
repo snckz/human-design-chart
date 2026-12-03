@@ -1,9 +1,11 @@
 /** Minimaler Hash-Router: #tab oder #tab/param (z. B. #akademie/tor-16). */
 import { useEffect, useState } from 'preact/hooks';
 
-export type Route = 'heute' | 'chart' | 'transite' | 'beziehungen' | 'mehr' | 'profile' | 'akademie' | 'einstellungen' | 'datenschutz' | 'ueber';
-const ROUTES: Route[] = ['heute', 'chart', 'transite', 'beziehungen', 'mehr', 'profile', 'akademie', 'einstellungen', 'datenschutz', 'ueber'];
-export const TAB_OF: Record<Route, Route> = { heute: 'heute', chart: 'chart', transite: 'transite', beziehungen: 'beziehungen', mehr: 'mehr', profile: 'mehr', akademie: 'mehr', einstellungen: 'mehr', datenschutz: 'mehr', ueber: 'mehr' };
+export type Tab = 'heute' | 'chart' | 'transite' | 'beziehungen' | 'mehr';
+export type Route = Tab | 'profile' | 'akademie' | 'journal' | 'meditation' | 'reports' | 'dreid' | 'favoriten' | 'einstellungen' | 'datenschutz' | 'ueber';
+const SUB: Route[] = ['profile', 'akademie', 'journal', 'meditation', 'reports', 'dreid', 'favoriten', 'einstellungen', 'datenschutz', 'ueber'];
+const ROUTES: Route[] = ['heute', 'chart', 'transite', 'beziehungen', 'mehr', ...SUB];
+export const TAB_OF = Object.fromEntries(ROUTES.map((r) => [r, (SUB.includes(r) ? 'mehr' : r) as Tab])) as Record<Route, Tab>;
 
 function parse(): { route: Route; param: string } {
   let h = '';

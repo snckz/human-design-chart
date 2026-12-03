@@ -16,3 +16,11 @@ export function localToUTC(y: number, mo: number, d: number, h: number, mi: numb
   return { date: new Date(wall - Math.min(oA, oB) * 60000), note: 'gap' };
 }
 export function isValidTz(tz: string): boolean { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } }
+/** Neuere IANA-Namen, die ältere Browser (z. B. ältere iOS-Versionen) nur unter ihrem früheren Namen kennen. */
+const TZ_ALIAS: Record<string, string> = {
+  'Europe/Kyiv': 'Europe/Kiev', 'America/Ciudad_Juarez': 'America/Ojinaga', 'Pacific/Kanton': 'Pacific/Enderbury', 'America/Nuuk': 'America/Godthab',
+  'Asia/Yangon': 'Asia/Rangoon', 'Asia/Kolkata': 'Asia/Calcutta', 'Asia/Ho_Chi_Minh': 'Asia/Saigon', 'Asia/Kathmandu': 'Asia/Katmandu', 'Atlantic/Faroe': 'Atlantic/Faeroe',
+  'Europe/Kiev': 'Europe/Kyiv', 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu',
+};
+/** Gibt eine im Browser gültige Schreibweise der Zeitzone zurück – oder null. */
+export function resolveTz(tz: string): string | null { if (isValidTz(tz)) return tz; const a = TZ_ALIAS[tz]; return a && isValidTz(a) ? a : null; }

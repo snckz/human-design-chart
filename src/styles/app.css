@@ -1,6 +1,7 @@
 /* Komponenten – nutzen ausschließlich Tokens aus tokens.css */
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; touch-action: pan-x pan-y; } /* kein Doppeltipp- und Seiten-Zoom; Zoom nur in Bodygraph/3D (eigene Gesten) */
+a, button, [role='button'], input, select, textarea, label, summary { touch-action: manipulation; }
 body {
   margin: 0; background: var(--c-bg); color: var(--c-text);
   font: var(--fw-regular) var(--fs-md)/var(--lh-body) var(--font-sans);
@@ -103,7 +104,7 @@ p { margin: 0 0 var(--s-3); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: var(--s-4) 0; border-top: var(--border-soft); border-bottom: var(--border-soft); margin-top: var(--s-4); }
 .stats div { text-align: center; }
 .stats div + div { border-left: var(--border-soft); }
-.stats b { display: block; font: 500 28px/1 var(--font-serif); }
+.stats b { display: block; font: 500 28px/1 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; }
 .stats span { font-size: var(--fs-xs); color: var(--c-text-2); }
 
 /* Listen */
@@ -314,3 +315,56 @@ th { color: var(--c-muted); font-weight: var(--fw-medium); font-size: var(--fs-x
 @media (min-width: 900px) { .t-mob { display: none; } .t-desk { display: inline; } }
 /* Desktop: Bodygraph passt immer vollständig in die Höhe */
 @media (min-width: 1100px) { .split .sticky .bgwrap { width: min(100%, calc((100dvh - 250px) * 360 / 640)); margin: 0 auto; } }
+
+/* ---------- Ausbaustufe 2: Avatare, Journal, Meditation, 3D, Reports ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.h-serif { font: 500 var(--fs-2xl)/1.1 var(--font-serif); margin: var(--s-1) 0 var(--s-2); }
+.avatar { display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; color: #EDE6D6; font-weight: var(--fw-semibold); letter-spacing: .02em; flex: none; border: 1px solid var(--c-border); }
+.row .ic:has(.avatar) { background: none; }
+.iconbtn .avatar { border-color: var(--c-gold); }
+.avatar-edit { display: flex; align-items: center; gap: var(--s-4); }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.btn.small { min-height: 36px; padding: 6px 14px; font-size: var(--fs-sm); }
+.btn.small svg { width: 16px; height: 16px; }
+button.tag { background: none; cursor: pointer; font-family: inherit; }
+.field textarea { min-height: 140px; resize: vertical; line-height: var(--lh-body); }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-2); }
+.scale button { min-height: var(--touch); border-radius: var(--r-md); border: var(--border); background: var(--c-surface); font-weight: var(--fw-medium); cursor: pointer; font-variant-numeric: tabular-nums; }
+.scale button[aria-pressed='true'] { border-color: var(--c-gold); background: var(--gold-tint); color: var(--c-gold-light); }
+.stats:has(> div:nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
+.stats:has(> div:nth-child(4)) b { font-size: 24px; }
+@media (max-width: 380px) { .stats:has(> div:nth-child(4)) b { font-size: 20px; } .stats span { font-size: 10px; } }
+
+.med-player { max-width: 520px; margin: 0 auto; padding-top: var(--s-2); }
+.breath { position: relative; width: min(72vw, 280px); aspect-ratio: 1; margin: var(--s-6) auto var(--s-4); display: grid; place-items: center; }
+.breath-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--c-border); }
+.breath-dot { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c-gold) 22%, transparent), color-mix(in srgb, var(--c-gold) 8%, transparent) 70%); border: 1px solid color-mix(in srgb, var(--c-gold) 45%, transparent); will-change: transform; }
+.breath-label { position: relative; display: grid; justify-items: center; gap: 2px; color: var(--c-text); }
+.breath-label b { font: 500 var(--fs-xl)/1.1 var(--font-serif); }
+.breath-label span { color: var(--c-text-2); font-size: var(--fs-lg); }
+.breath-label svg { width: 36px; height: 36px; color: var(--c-gold); }
+.med-step { min-height: 4.5em; text-align: center; font: 500 var(--fs-lg)/1.45 var(--font-serif); color: var(--c-text); margin: 0 auto var(--s-4); max-width: 30ch; }
+.med-progress { height: 3px; border-radius: 3px; background: var(--c-border-soft); overflow: hidden; }
+.med-progress span { display: block; height: 100%; background: var(--c-gold); }
+.med-actions { display: flex; gap: var(--s-3); justify-content: center; margin-top: var(--s-5); flex-wrap: wrap; }
+.med-actions .btn { min-width: 140px; }
+
+.three { position: relative; margin-top: var(--s-4); border-radius: var(--r-lg); overflow: hidden; border: var(--border); background: var(--c-surface); }
+.three canvas { display: block; width: 100%; height: min(68vh, 620px); touch-action: none; cursor: grab; }
+.three canvas:active { cursor: grabbing; }
+.three canvas:focus-visible { outline: 2px solid var(--c-gold); outline-offset: -2px; }
+.three-tools { position: absolute; right: var(--s-2); top: var(--s-2); display: grid; gap: var(--s-1); }
+.three-tools .iconbtn { background: color-mix(in srgb, var(--c-bg) 70%, transparent); border: var(--border); width: 40px; height: 40px; }
+.three-tools .iconbtn svg { width: 18px; height: 18px; }
+.three ~ .list .row .t small { white-space: normal; }
+
+.report-preview { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: var(--border-soft); }
+.form .report-preview + .btn { margin-top: 0; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.reduce-motion .spin { animation-duration: 3s; }
+
+.three { background: var(--c-bg); }
+.report-ready { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: var(--border-soft); }
+.report-ready > span { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--c-text-2); word-break: break-all; }
+.report-ready > span svg { width: 16px; height: 16px; color: var(--c-success); flex: none; }

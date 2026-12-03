@@ -1,3 +1,5 @@
+import './lib/stylePx';
+import './lib/noPageZoom';
 import { render } from 'preact';
 import '@fontsource-variable/inter';
 import '@fontsource/cormorant-garamond/500.css';
