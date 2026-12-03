@@ -1,6 +1,7 @@
 /* Komponenten – nutzen ausschließlich Tokens aus tokens.css */
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; touch-action: pan-x pan-y; } /* kein Doppeltipp- und Seiten-Zoom; Zoom nur in Bodygraph/3D (eigene Gesten) */
+a, button, [role='button'], input, select, textarea, label, summary { touch-action: manipulation; }
 body {
   margin: 0; background: var(--c-bg); color: var(--c-text);
   font: var(--fw-regular) var(--fs-md)/var(--lh-body) var(--font-sans);
