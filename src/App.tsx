@@ -85,7 +85,7 @@ export function App() {
   useEffect(() => {
     const r = document.documentElement; r.dataset.theme = theme; r.dataset.text = state.settings.textSize;
     r.classList.toggle('reduce-motion', state.settings.reduceMotion);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F6F2EA' : '#080D1C');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F6F2EA' : '#060A16');
   }, [theme, state.settings.textSize, state.settings.reduceMotion]);
   // Beim Start das Standardprofil öffnen
   useEffect(() => { const s = getState(); if (s.defaultId && s.profiles.some((p) => p.id === s.defaultId)) setActive(s.defaultId); }, []);

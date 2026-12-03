@@ -1,1 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#080D1C"/><g fill="none" stroke="#C9A66B" stroke-width="2" stroke-linejoin="round"><circle cx="32" cy="32" r="27" opacity=".55"/><path d="M32 12 38 21H26Z"/><path d="M26 24H38L32 33Z"/><rect x="27" y="36" width="10" height="9" rx="1.5"/><path d="M32 47 36 51 32 55 28 51Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+  <radialGradient id="fglow" cx="50%" cy="-6%" r="78%" fx="50%" fy="-6%">
+    <stop offset="0" stop-color="#E7C98F" stop-opacity=".62"/>
+    <stop offset=".38" stop-color="#B08A52" stop-opacity=".24"/>
+    <stop offset=".72" stop-color="#5A4428" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="fblue" cx="108%" cy="0%" r="70%">
+    <stop offset="0" stop-color="#6078D2" stop-opacity=".30"/>
+    <stop offset="1" stop-color="#6078D2" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="fbase" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#101A33"/><stop offset="1" stop-color="#060A16"/>
+  </linearGradient>
+  <linearGradient id="fgold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F3E0B6"/><stop offset=".55" stop-color="#C9A66B"/><stop offset="1" stop-color="#A9844A"/>
+  </linearGradient>
+  <linearGradient id="fring" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F3E0B6" stop-opacity=".95"/><stop offset=".5" stop-color="#C9A66B" stop-opacity=".35"/><stop offset="1" stop-color="#E7C98F" stop-opacity=".8"/>
+  </linearGradient>
+  <radialGradient id="fhalo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#D9B77B" stop-opacity=".30"/><stop offset="1" stop-color="#D9B77B" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="fsoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<clipPath id="fclip"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#fclip)">
+    <rect width="64" height="64" fill="url(#fbase)"/>
+    <rect width="64" height="64" fill="url(#fglow)"/>
+    <rect width="64" height="64" fill="url(#fblue)"/>
+    <g transform="translate(32 32) scale(1.0) translate(-32 -32)">
+    <circle cx="32" cy="32" r="22" fill="url(#fhalo)"/>
+    <circle cx="32" cy="32" r="26.5" fill="none" stroke="url(#fring)" stroke-width="1.1"/>
+    <g fill="#C9A66B" opacity=".55" filter="url(#fsoft)">
+  <path d="M32 11 38 20H26Z"/>
+  <path d="M26 23H38L32 32Z"/>
+  <rect x="27" y="35" width="10" height="9" rx="1.5"/>
+  <path d="M32 46.5 36 50.5 32 54.5 28 50.5Z"/>
+</g>
+    <g fill="url(#fgold)" stroke="#FFF3D6" stroke-opacity=".35" stroke-width=".35" stroke-linejoin="round">
+  <path d="M32 11 38 20H26Z"/>
+  <path d="M26 23H38L32 32Z"/>
+  <rect x="27" y="35" width="10" height="9" rx="1.5"/>
+  <path d="M32 46.5 36 50.5 32 54.5 28 50.5Z"/>
+</g>
+    <path d="M32 20v3M32 32v3M32 44v2.5" stroke="#E7C98F" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+  </g>
+  </g>
+  <rect x=".4" y=".4" width="63.2" height="63.2" rx="13.6" fill="none" stroke="#F3E0B6" stroke-opacity=".22" stroke-width=".8"/>
+</svg>
