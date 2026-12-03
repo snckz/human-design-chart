@@ -4,7 +4,7 @@
  */
 
 /** Flächen mit eigener Bedienung: Schieberegler, Zoom-Flächen und alles, was als Fenster über der Seite liegt. */
-const OWN = 'input[type="range"], [role="slider"], .sheet, .sheet-backdrop, .bgwrap, .three, [aria-modal="true"], [role="dialog"]';
+const OWN = 'input[type="range"], [role="slider"], .sheet, .sheet-backdrop, .bgwrap.full, svg[data-zoomed], .three, [aria-modal="true"], [role="dialog"]';
 
 /** Ist gerade ein Fenster (Sheet) oder die Vollbild-Ansicht offen? */
 const modalOpen = () => !!document.querySelector('.sheet') || document.documentElement.style.overflow === 'hidden';

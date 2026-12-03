@@ -22,8 +22,10 @@ const FLICK = 0.25;
 const FLICK_MIN_DX = 18;
 /** Beim Loslassen muss waagrecht überwiegen (Daumen ziehen leichte Bögen – nicht strenger). */
 const DOMINANCE = 1;
-/** Längere Bewegungen sind eher Herumschieben als ein Wisch. */
+/** Längere Bewegungen sind eher Herumschieben als ein Wisch … */
 const MAX_MS = 1000;
+/** … außer die Seite wurde schon so weit herübergezogen (Anteil der Breite) – dann gilt sie wie in iOS als umgeblättert. */
+const COMMIT_SHARE = 0.5;
 /** Zeitfenster für das Tempo beim Loslassen (ms). */
 const VELOCITY_MS = 100;
 /** Nach einem Wisch so lange Klicks auf Karten verwerfen (ms) – der Finger landet beim Loslassen auf einer Karte. */
@@ -40,8 +42,8 @@ const EASE = 'cubic-bezier(.2, .8, .2, 1)';
 /** Feder fürs Einrasten: Eigenfrequenz (1/s) – kritisch gedämpft, also ohne Überschwingen, wie das Blättern in iOS */
 const SPRING_OMEGA = 19;
 
-/** Ausnahmen: Flächen mit eigener Geste (Bodygraph, 3D) und markierte Leisten wechseln nie die Seite. */
-const IGNORE = '.bgwrap, .three, [data-no-swipe]';
+/** Ausnahmen: Flächen mit eigener Geste (vergrößerter Bodygraph, Vollbild, 3D) und markierte Leisten wechseln nie die Seite. */
+const IGNORE = '.bgwrap.full, svg[data-zoomed], .three, [data-no-swipe]';
 /** Felder: Standard ebenfalls Ausnahme. Mit `idleFields` zählt ein Wisch auch auf einem Feld, das gerade nicht bedient wird. */
 const FIELDS = 'input, textarea, select';
 /** Diese Felder brauchen das waagrechte Ziehen immer selbst. */
@@ -51,9 +53,12 @@ const DRAG_FIELDS = 'select, input[type="range"]';
  * Entscheidet beim Loslassen: 1 = nächste Kategorie (nach links gewischt), -1 = vorherige (nach rechts), 0 = nichts.
  * `dx`/`dy` in px (rechts/unten positiv), `ms` = Dauer der Bewegung, `velocity` = Tempo zuletzt (px/ms, Betrag).
  */
-export function swipeStep(dx: number, dy: number, ms: number, velocity?: number): 1 | -1 | 0 {
+export function swipeStep(dx: number, dy: number, ms: number, velocity?: number, width?: number): 1 | -1 | 0 {
   const ax = Math.abs(dx);
-  if (ax < FLICK_MIN_DX || ax <= Math.abs(dy) * DOMINANCE || ms > MAX_MS) return 0;
+  if (ax < FLICK_MIN_DX || ax <= Math.abs(dy) * DOMINANCE) return 0;
+  // Langsam, aber weit gezogen: umblättern (wie UIPageViewController) – unabhängig von der Dauer
+  if (width && ax >= width * COMMIT_SHARE) return dx < 0 ? 1 : -1;
+  if (ms > MAX_MS) return 0;
   const v = velocity ?? (ms > 0 ? ax / ms : 0);
   if (ax < MIN_DX && v < FLICK) return 0;
   return dx < 0 ? 1 : -1;
@@ -281,7 +286,7 @@ export function attachCategorySwipe(el: HTMLElement, onStep: (step: 1 | -1) => v
     const dt = first ? e.timeStamp - first[0] : 0;
     // Tempo zuletzt mit Richtung (px/ms, nach rechts positiv)
     const signed = first && dt > 0 ? (t.clientX - first[1]) / dt : undefined;
-    let step = swipeStep(dx, t.clientY - s.y, e.timeStamp - s.t, signed == null ? undefined : Math.abs(signed));
+    let step = swipeStep(dx, t.clientY - s.y, e.timeStamp - s.t, signed == null ? undefined : Math.abs(signed), pages ? pages.width - PAGE_GAP : undefined);
     // Zum Schluss deutlich zurückgezogen: Das ist ein Abbrechen, kein Wechsel.
     if (step && signed != null && Math.sign(signed) === step && Math.abs(signed) > 0.15) step = 0;
     // Auch ein zu kurzer waagrechter Wisch soll keine Karte auswählen

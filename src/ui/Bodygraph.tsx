@@ -126,7 +126,7 @@ export function Bodygraph(p: Props) {
   let order = 0;
   const anim = p.animate ? ' hd-anim' : '';
   return (
-    <svg ref={svg} viewBox={vb.join(' ')} role={p.interactive ? 'group' : 'img'} aria-label={p.label} class={anim}
+    <svg ref={svg} viewBox={vb.join(' ')} role={p.interactive ? 'group' : 'img'} aria-label={p.label} class={anim} data-zoomed={vb[2] < BASE[2] - 1 ? '' : undefined}
       onPointerDown={onDown as any} onPointerMove={onMove as any} onPointerUp={onUp as any} onPointerCancel={onUp as any} onLostPointerCapture={onUp as any} onWheel={onWheel as any}
       xmlns="http://www.w3.org/2000/svg" font-family="Inter Variable, Inter, -apple-system, Segoe UI, sans-serif">
       {P.bg && <rect x={BASE[0] - 400} y={BASE[1] - 400} width={BASE[2] + 800} height={BASE[3] + 800} fill={P.bg} />}

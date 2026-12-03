@@ -46,9 +46,18 @@ export function TabPager<T extends string>({ tabs, current, render, onChange, on
   const last = useRef(current);
   if (last.current !== current) { leaves.current[last.current] = (leaves.current[last.current] ?? 0) + 1; last.current = current; }
 
-  const [readyFor, setReadyFor] = useState<T | null>(null);
-  useEffect(() => { const timer = window.setTimeout(() => setReadyFor(current), NEIGHBOR_DELAY_MS); return () => window.clearTimeout(timer); }, [current]);
-  const ready = readyFor === current;
+  // Nachbarn nacheinander bauen (erst in Wischrichtung, dann der andere) – so gibt es nie einen langen Block auf einmal
+  const lastDir = useRef<1 | -1>(1);
+  const prevIndex = useRef(index);
+  if (prevIndex.current !== index) { lastDir.current = index > prevIndex.current ? 1 : -1; prevIndex.current = index; }
+  const [stage, setStage] = useState<{ for: T; n: number }>({ for: current, n: 0 });
+  useEffect(() => {
+    const a = window.setTimeout(() => setStage({ for: current, n: 1 }), NEIGHBOR_DELAY_MS);
+    const b = window.setTimeout(() => setStage({ for: current, n: 2 }), NEIGHBOR_DELAY_MS + 220);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, [current]);
+  const built = stage.for === current ? stage.n : 0;
+  const sideReady = (dir: number) => built >= 2 || (built === 1 && dir === lastDir.current);
 
   const live = useRef({ index, tabs, onChange, onPreview });
   live.current = { index, tabs, onChange, onPreview };
@@ -60,7 +69,16 @@ export function TabPager<T extends string>({ tabs, current, render, onChange, on
     const here = () => live.current.tabs[live.current.index];
     const at = (step: 1 | -1) => live.current.tabs[live.current.index + step];
     const area = (swipeArea ? el.closest<HTMLElement>(swipeArea) : null) ?? el;
-    return attachCategorySwipe(
+    // Spur schon beim Aufsetzen auf eine eigene Ebene legen – dann ruckelt der erste Bildwechsel nicht
+    let active = false;
+    const track = () => el.querySelector<HTMLElement>(':scope > .tab-track');
+    // (nicht im Vollbild: eine Ebene auf der Spur wäre sonst Bezugspunkt für die fest positionierte Vollbild-Grafik)
+    const touchOn = (e: TouchEvent) => { if (e.touches.length === 1 && document.documentElement.style.overflow !== 'hidden' && !document.querySelector('.bgwrap.full')) track()?.classList.add('is-touching'); };
+    const touchOff = (e: TouchEvent) => { if (!active && e.touches.length === 0) track()?.classList.remove('is-touching'); };
+    area.addEventListener('touchstart', touchOn, { passive: true });
+    area.addEventListener('touchend', touchOff, { passive: true });
+    area.addEventListener('touchcancel', touchOff, { passive: true });
+    const detach = attachCategorySwipe(
       area,
       (step) => {
         const p = pending.current;
@@ -75,12 +93,24 @@ export function TabPager<T extends string>({ tabs, current, render, onChange, on
           side: (step) => el.querySelector<HTMLElement>(`:scope > .tab-track > .tab-page[data-dir="${step}"]`),
         },
         canStep: (step) => at(step) !== undefined,
+        onActive: (on) => {
+          active = on;
+          document.documentElement.classList.toggle('is-swiping', on);
+          if (!on) track()?.classList.remove('is-touching');
+        },
         onSettle: (step) => { const to = at(step); pending.current = to === undefined ? null : { from: here(), to }; live.current.onPreview?.(to ?? null); },
         ignore: (target) => blocksTabSwipe(target, area),
         idleFields: true,
         scrollTop: () => window.scrollY,
       },
     );
+    return () => {
+      detach();
+      area.removeEventListener('touchstart', touchOn);
+      area.removeEventListener('touchend', touchOff);
+      area.removeEventListener('touchcancel', touchOff);
+      document.documentElement.classList.remove('is-swiping');
+    };
   }, []);
 
   // Aktuelle Seite zuerst im Dokument (Beschriftungen mit `for` treffen ihr Feld, nicht das eines Nachbarn)
@@ -90,7 +120,7 @@ export function TabPager<T extends string>({ tabs, current, render, onChange, on
       <div class="tab-track">
         {order.map((i) => {
           const t = tabs[i], dir = i - index, side = dir !== 0;
-          if (side && !ready) return null;
+          if (side && !sideReady(dir)) return null;
           return (
             <div key={`${t}:${leaves.current[t] ?? 0}`} class={`tab-page ${side ? 'is-side' : 'is-current'}`} data-tab={t} data-dir={side ? dir : undefined} aria-hidden={side ? 'true' : undefined} inert={side}>
               <Lazily live={!side}>{render(t, !side)}</Lazily>

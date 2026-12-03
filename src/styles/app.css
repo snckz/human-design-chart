@@ -247,7 +247,9 @@ th { color: var(--c-muted); font-weight: var(--fw-medium); font-size: var(--fs-x
 .pcol button:active, .pcol button.on { background: var(--alpha-press); }
 .pcol.dim { opacity: .3; }
 @media (min-width: 900px) { .pcol button { font-size: 15px; padding: 6px 12px; min-height: 36px; } .pcol button .sym { font-size: 17px; } .pcol h3 { font-size: 11px; } }
-.bgwrap { position: relative; width: 100%; aspect-ratio: 360 / 640; touch-action: none; border-radius: var(--r-lg); overflow: hidden; }
+.bgwrap { position: relative; width: 100%; aspect-ratio: 360 / 640; touch-action: pan-y; border-radius: var(--r-lg); overflow: hidden; }
+/* Nicht vergrößert: senkrecht scrollen und waagrecht Seiten wischen wie überall. Vergrößert/Vollbild: Finger verschiebt die Grafik. */
+.bgwrap:has(svg[data-zoomed]), .bgwrap.full { touch-action: none; }
 .bgwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
 .bgwrap.classic { background: #FBF8F1; }
 .bgwrap.full { position: fixed; inset: 0; z-index: var(--z-sheet); aspect-ratio: auto; border-radius: 0; background: var(--c-bg); }
@@ -392,3 +394,10 @@ button.tag { background: none; cursor: pointer; font-family: inherit; }
   position: relative; z-index: 1; background: var(--c-bg); min-height: 100dvh;
   box-shadow: -14px 0 28px rgba(0, 0, 0, calc(.5 * var(--edge-shadow, 1)));
 }
+
+/* Flüssiges Wischen: Während der Geste keine Unschärfe hinter Kopf- und Tab-Leiste neu berechnen (teuer auf dem iPhone),
+   Nachbarseiten liegen dauerhaft auf eigener Ebene, die Spur ab dem Aufsetzen des Fingers. */
+html.is-swiping .header, html.is-swiping .tabbar, :root:has(.edge-dragging) .header, :root:has(.edge-dragging) .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-bg); }
+.tab-page.is-side { will-change: transform; contain: layout paint style; }
+.tab-track.is-touching { will-change: transform; }
+.edge-stack:has(.edge-under.is-peek) > * { will-change: transform; }
