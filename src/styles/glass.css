@@ -1,55 +1,141 @@
 /* =========================================================================
-   Liquid Glass – Prinzip wie im Beyblade X Planer (und Apples Liquid Glass):
-   Glas nur für die Bedien-Ebene, die über dem Inhalt schwebt (Kopfzeile, Tab-Leiste, Werkzeugleisten, Fenster).
-   Inhalte liegen auf ruhigen, matten, leicht erhabenen Flächen. Champagner-Gold bleibt Akzent, nie Fläche.
+   „Nachthimmel & Champagner“ – Liquid Glass nach dem Vorbild des Beyblade X Planers
+   - Atmosphäre: sichtbarer Champagner-Lichtschein von oben, kühler Blau-Schimmer seitlich
+   - Große Seitentitel links, Abschnittstitel mit schrägem Gold-Strich (statt X-Rot)
+   - Glas-Karten: dunkles Glas mit Lichtkante, Rand schimmert zur Ecke hin golden, leiser Goldschein innen
+   - Hauptelement je Seite (Energietyp, Tagesenergie) mit kräftigem Verlauf
+   - Gewählte Optionen als glänzende Gold-Pillen, schwebende Glas-Tab-Leiste
    ========================================================================= */
 :root {
-  --glass-fill: linear-gradient(180deg, rgba(34, 45, 70, .70), rgba(13, 19, 35, .84));
-  --glass-fill-solid: linear-gradient(180deg, #1E2943, #0F1628);
-  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .03) 66%, rgba(234, 214, 171, .26));
-  --glass-blur: blur(22px) saturate(1.6);
-  --glass-shadow: 0 18px 36px -16px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
-  --glass-on: rgba(255, 255, 255, .11);
-  --glass-on-rim: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .25);
-  --surface-raise: linear-gradient(180deg, #172238 0%, #121B2D 100%);
-  --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, .055), 0 1px 0 rgba(0, 0, 0, .45), 0 22px 38px -28px #000;
-  --hair: rgba(255, 255, 255, .065);
-  --veil: rgba(8, 13, 28, .92);
+  --night: #060A16;
+  --glass-fill: linear-gradient(180deg, rgba(40, 52, 80, .62), rgba(14, 20, 38, .80));
+  --glass-fill-solid: linear-gradient(180deg, #222D48, #0F1629);
+  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .08) 36%, rgba(255, 255, 255, .03) 64%, rgba(234, 214, 171, .45));
+  --glass-blur: blur(24px) saturate(1.7);
+  --glass-shadow: 0 22px 44px -18px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --card-fill: radial-gradient(70% 60% at 100% 100%, rgba(201, 166, 107, .10), rgba(201, 166, 107, 0) 70%), linear-gradient(180deg, rgba(31, 41, 64, .82), rgba(15, 21, 37, .92));
+  --card-rim: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .045) 34%, rgba(255, 255, 255, .02) 62%, rgba(201, 166, 107, .42));
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 44px -26px rgba(0, 0, 0, .95);
+  --hero-fill: radial-gradient(90% 90% at 0% 0%, rgba(234, 214, 171, .30), rgba(234, 214, 171, 0) 60%), linear-gradient(135deg, #4A3A22 0%, #2A2A33 42%, #141C31 100%);
+  --hero-rim: linear-gradient(135deg, rgba(246, 230, 196, .85), rgba(201, 166, 107, .35) 30%, rgba(255, 255, 255, .06) 65%, rgba(201, 166, 107, .5));
+  --gold-pill: linear-gradient(180deg, #EBD3A1, #C9A66B 55%, #B38F55);
+  --gold-glow: 0 10px 24px -10px rgba(214, 178, 116, .75), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(90, 62, 22, .35);
+  --hair: rgba(255, 255, 255, .07);
+  --veil: rgba(6, 10, 22, .94);
   --nav-h: 66px;
   --nav-gap: max(10px, calc(var(--safe-b) - 12px));
 }
 :root[data-theme='light'] {
-  --glass-fill: linear-gradient(180deg, rgba(255, 254, 250, .80), rgba(244, 238, 226, .88));
-  --glass-fill-solid: linear-gradient(180deg, #FFFEFA, #F3EDE2);
-  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .35) 40%, rgba(17, 27, 50, .07) 70%, rgba(165, 128, 63, .32));
-  --glass-shadow: 0 16px 34px -18px rgba(17, 27, 50, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
-  --glass-on: rgba(17, 27, 50, .07);
-  --glass-on-rim: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(17, 27, 50, .08);
-  --surface-raise: linear-gradient(180deg, #FFFEFB 0%, #FBF7EF 100%);
-  --shadow-raise: inset 0 1px 0 #fff, 0 1px 2px rgba(17, 27, 50, .05), 0 18px 32px -26px rgba(17, 27, 50, .3);
+  --night: #F6F2EA;
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, .80), rgba(246, 240, 228, .86));
+  --glass-fill-solid: linear-gradient(180deg, #FFFFFF, #F2EBDD);
+  --glass-rim: linear-gradient(140deg, #fff, rgba(255, 255, 255, .4) 40%, rgba(17, 27, 50, .08) 70%, rgba(165, 128, 63, .5));
+  --glass-shadow: 0 18px 36px -18px rgba(17, 27, 50, .38), inset 0 1px 0 #fff;
+  --card-fill: radial-gradient(70% 60% at 100% 100%, rgba(165, 128, 63, .09), rgba(165, 128, 63, 0) 70%), linear-gradient(180deg, #FFFFFF, #FBF7EF);
+  --card-rim: linear-gradient(160deg, rgba(255, 255, 255, 1), rgba(17, 27, 50, .06) 40%, rgba(17, 27, 50, .06) 62%, rgba(165, 128, 63, .45));
+  --card-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(17, 27, 50, .06), 0 22px 40px -28px rgba(17, 27, 50, .4);
+  --hero-fill: radial-gradient(90% 90% at 0% 0%, rgba(214, 178, 116, .45), rgba(214, 178, 116, 0) 60%), linear-gradient(135deg, #F6E7C8 0%, #FBF6EC 50%, #FFFFFF 100%);
+  --hero-rim: linear-gradient(135deg, rgba(165, 128, 63, .9), rgba(165, 128, 63, .3) 35%, rgba(17, 27, 50, .06) 65%, rgba(165, 128, 63, .5));
+  --gold-pill: linear-gradient(180deg, #C9A664, #A5803F 60%, #8E6C31);
+  --gold-glow: 0 10px 22px -10px rgba(165, 128, 63, .8), inset 0 1px 0 rgba(255, 255, 255, .45);
   --hair: rgba(17, 27, 50, .08);
-  --veil: rgba(246, 242, 234, .94);
+  --veil: rgba(246, 242, 234, .95);
 }
 
-/* ---- Hintergrund: leiser Champagner-Schein von oben über dem Nachthimmel ---- */
+/* ---- Atmosphäre ---- */
+html { background: var(--night); }
+body { background: transparent; } /* sonst verdeckt body den Lichtschein (.sky liegt auf z-index -1) */
 .sky { background:
-  radial-gradient(90% 38% at 50% -8%, rgba(201, 166, 107, .11), rgba(201, 166, 107, 0) 70%),
-  radial-gradient(120% 70% at 50% -10%, var(--c-navy) 0%, var(--c-bg) 60%); }
+  radial-gradient(130% 60% at 50% -6%, rgba(214, 178, 116, .46), rgba(176, 138, 82, .20) 38%, rgba(120, 90, 60, .06) 58%, rgba(214, 178, 116, 0) 72%),
+  radial-gradient(70% 42% at 108% 4%, rgba(96, 122, 210, .28), rgba(96, 122, 210, 0) 70%),
+  radial-gradient(60% 40% at -10% 30%, rgba(96, 122, 210, .08), rgba(96, 122, 210, 0) 70%),
+  var(--night); }
 :root[data-theme='light'] .sky { background:
-  radial-gradient(90% 38% at 50% -8%, rgba(165, 128, 63, .10), rgba(165, 128, 63, 0) 70%),
-  radial-gradient(120% 70% at 50% -10%, var(--c-navy) 0%, var(--c-bg) 60%); }
+  radial-gradient(115% 50% at 50% -14%, rgba(201, 160, 92, .32), rgba(201, 160, 92, .06) 45%, rgba(201, 160, 92, 0) 66%),
+  radial-gradient(70% 40% at 105% 2%, rgba(120, 140, 200, .16), rgba(120, 140, 200, 0) 70%), var(--night); }
 
-/* ---- Kopfzeile: Glas ---- */
+/* ---- Kopfzeile: Marke links, Profil rechts – Glas ---- */
 .header {
-  background: color-mix(in srgb, var(--c-bg) 58%, transparent);
+  grid-template-columns: auto 1fr auto; padding-left: max(var(--s-4), var(--safe-l)); padding-right: max(var(--s-4), var(--safe-r));
+  background: linear-gradient(180deg, rgba(6, 10, 22, .55), rgba(6, 10, 22, .18));
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--hair);
 }
-.header .iconbtn { border-radius: 50%; }
-.header .iconbtn:not(:empty) { background: var(--glass-fill) padding-box, var(--glass-rim) border-box; border: 1px solid transparent; width: 40px; height: 40px; justify-self: center; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .6); }
-.header .iconbtn svg { width: 19px; height: 19px; }
+:root[data-theme='light'] .header { background: linear-gradient(180deg, rgba(246, 242, 234, .85), rgba(246, 242, 234, .6)); }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: var(--touch); text-decoration: none; color: var(--c-text); }
+.wordmark svg { color: var(--c-gold); filter: drop-shadow(0 0 10px rgba(214, 178, 116, .35)); }
+.wordmark span { font-size: 12.5px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; }
+.backlink { display: inline-flex; align-items: center; gap: 2px; min-height: var(--touch); padding: 0 14px 0 8px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; color: var(--c-text); font: inherit; font-size: 14.5px; font-weight: var(--fw-semibold); cursor: pointer; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .7); }
+.backlink svg { width: 20px; height: 20px; color: var(--c-gold); }
+.header-title { text-align: center; font: 600 17px/1.1 var(--font-serif); color: var(--c-text); opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header > .iconbtn:last-child { width: 42px; height: 42px; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .7); }
+.header > .iconbtn:last-child svg { width: 19px; height: 19px; }
 
-/* ---- Tab-Leiste: schwebende Glas-Pille ---- */
+/* ---- Großer Seitentitel ---- */
+.page-head { margin: var(--s-4) 0 var(--s-5); }
+.page-head h1 { font: 600 44px/1 var(--font-serif); letter-spacing: -.005em; color: var(--c-text); margin: 0; text-shadow: 0 6px 30px rgba(0, 0, 0, .35); }
+.page-head p { margin: 8px 0 0; color: var(--c-text-2); font-size: 15px; line-height: 1.4; }
+.greet { font-size: 40px; font-weight: 600; margin-top: var(--s-4); }
+
+/* ---- Abschnittstitel: Serif mit schrägem Gold-Strich ---- */
+.section > h2 { display: flex; align-items: center; gap: 12px; font: 600 23px/1.15 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--c-text); margin-bottom: var(--s-3); }
+.section > h2::before { content: ''; flex: none; width: 5px; height: 20px; border-radius: 2px; background: var(--gold-pill); transform: skewX(-18deg); box-shadow: 0 0 12px rgba(214, 178, 116, .45); }
+
+/* ---- Glas-Karten ---- */
+.card, .list, .fact, .facts-table, .empty, .stats, .pcol, .three {
+  border: 1px solid transparent; border-radius: 22px;
+  background: var(--card-fill) padding-box, var(--card-rim) border-box;
+  box-shadow: var(--card-shadow);
+}
+.card + .card { margin-top: var(--s-3); }
+.card.flat { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.list .row + .row, .facts-table > div, .stats div + div { border-color: var(--hair); }
+.list { overflow: hidden; }
+.row:active, .card.link:active { background: rgba(255, 255, 255, .05); }
+.row .ic { width: 38px; height: 38px; border-radius: 12px; color: #1A1408; background: var(--gold-pill); box-shadow: 0 6px 14px -8px rgba(214, 178, 116, .7), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.row .ic svg { width: 18px; height: 18px; stroke-width: 1.9; }
+.row .ic:has(.avatar) { background: none; box-shadow: none; }
+:root[data-theme='light'] .row .ic { color: #fff; }
+.row .t b { font-size: 16px; font-weight: var(--fw-semibold); letter-spacing: -.005em; }
+
+/* ---- Hauptelement: Energietyp & Tagesenergie ---- */
+.hero-fact, .card.hero {
+  border: 1px solid transparent; border-radius: 26px;
+  background: var(--hero-fill) padding-box, var(--hero-rim) border-box;
+  box-shadow: 0 26px 50px -24px rgba(0, 0, 0, .95), 0 0 40px -18px rgba(214, 178, 116, .5), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.hero-fact { padding: var(--s-5); }
+.hero-fact .k, .card.hero .eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: 11px; font-weight: 700; color: var(--c-gold-light); }
+.hero-fact .v { font: 600 38px/1.02 var(--font-serif); margin-top: 6px; color: var(--c-text); }
+.hero-fact .chev { width: 40px; height: 40px; border: 0; background: var(--gold-pill); color: #1A1408; box-shadow: var(--gold-glow); }
+.card.hero h3 { font: 600 30px/1.05 var(--font-serif); }
+.card.hero .gatebadge { width: 70px; height: 70px; border: 0; color: #1A1408; background: var(--gold-pill); box-shadow: var(--gold-glow), 0 0 0 6px rgba(214, 178, 116, .12); font-size: 30px; font-weight: 600; }
+
+/* Strategie / Autorität / Profil */
+.fact { border-radius: 18px; padding: var(--s-3) var(--s-3) var(--s-4); }
+.fact .k { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
+.fact .v { font-size: 15.5px; margin-top: 6px; }
+
+/* Kennzahlen */
+.stats { padding: var(--s-5) var(--s-2); }
+.stats b { font-size: 38px; font-weight: 600; color: var(--c-text); }
+.stats span { color: var(--c-muted); }
+
+/* ---- Gewählt = glänzende Gold-Pille ---- */
+.seg { padding: 4px; border: 1px solid var(--hair); border-radius: var(--r-pill); background: rgba(4, 7, 16, .55); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); }
+:root[data-theme='light'] .seg { background: rgba(17, 27, 50, .06); box-shadow: inset 0 1px 2px rgba(17, 27, 50, .1); }
+.seg button { min-height: 40px; font-weight: var(--fw-semibold); transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.seg button[aria-pressed='true'], .chip[aria-pressed='true'] { background: var(--gold-pill); color: #1A1408; border-color: transparent; box-shadow: var(--gold-glow); }
+:root[data-theme='light'] .seg button[aria-pressed='true'], :root[data-theme='light'] .chip[aria-pressed='true'] { color: #fff; }
+.chip { min-height: 40px; padding: 0 16px; font-weight: var(--fw-semibold); border: 1px solid transparent; background: var(--card-fill) padding-box, var(--card-rim) border-box; }
+
+/* ---- Knöpfe ---- */
+.btn { border: 1px solid transparent; background: var(--card-fill) padding-box, var(--card-rim) border-box; box-shadow: var(--card-shadow); font-weight: var(--fw-semibold); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.primary { min-height: 52px; background: var(--gold-pill); color: #1A1408; border-color: transparent; box-shadow: var(--gold-glow); font-size: 16px; }
+:root[data-theme='light'] .btn.primary { color: #fff; }
+
+/* ---- Schwebende Glas-Tab-Leiste ---- */
 .tabbar {
   left: 50%; right: auto; bottom: var(--nav-gap); transform: translateX(-50%);
   width: min(430px, calc(100% - 24px)); height: var(--nav-h); padding: 5px; gap: 2px;
@@ -59,113 +145,65 @@
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
 }
-/* Schleier hinter der Leiste: Inhalt verschwindet weich, nichts scheint unruhig durch */
 .tabbar::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
-  left: -50vw; right: -50vw; top: -30px; bottom: calc(-1 * var(--nav-gap) - 2px);
-  background: linear-gradient(180deg, transparent, var(--veil) 62%, var(--c-bg));
+  left: -50vw; right: -50vw; top: -34px; bottom: calc(-1 * var(--nav-gap) - 2px);
+  background: linear-gradient(180deg, transparent, var(--veil) 60%, var(--night));
 }
-.tabbar a {
-  min-height: 0; padding: 0; gap: 1px; align-content: center; border-radius: var(--r-pill);
-  color: var(--c-muted); font-size: 10.5px; font-weight: var(--fw-semibold); letter-spacing: .01em;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform 120ms var(--ease);
-  -webkit-tap-highlight-color: transparent;
-}
-.tabbar a svg { width: 21px; height: 21px; stroke-width: 1.7; transition: transform var(--dur) var(--ease); }
-.tabbar a[aria-current='page'] { color: var(--c-text); background: var(--glass-on); box-shadow: var(--glass-on-rim); }
-.tabbar a[aria-current='page'] svg { color: var(--c-gold); transform: translateY(-1px); }
+.tabbar a { min-height: 0; padding: 0 2px; gap: 1px; align-content: center; justify-items: center; overflow: hidden; border-radius: var(--r-pill); color: var(--c-text-2); font-size: 10px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform 120ms var(--ease); -webkit-tap-highlight-color: transparent; }
+.tabbar a svg { width: 21px; height: 21px; stroke-width: 1.8; }
+.tabbar a[aria-current='page'] { color: #1A1408; background: var(--gold-pill); box-shadow: var(--gold-glow); }
+:root[data-theme='light'] .tabbar a[aria-current='page'] { color: #fff; }
+.tabbar a[aria-current='page'] svg { color: inherit; }
 .tabbar a[aria-current='page']::before { content: none; }
-.tabbar a:active { background: var(--glass-on); transform: scale(.95); }
-/* Während einer Wischgeste kein teures Neu-Weichzeichnen: gleiche Optik, aber deckend */
+.tabbar a:active { transform: scale(.94); }
 html.is-swiping .tabbar, :root:has(.edge-dragging) .tabbar { background: var(--glass-fill-solid) padding-box, var(--glass-rim) border-box; }
-html.is-swiping .header, :root:has(.edge-dragging) .header { background: var(--c-bg); }
+html.is-swiping .header, :root:has(.edge-dragging) .header { background: var(--night); }
 .content { padding-bottom: calc(var(--nav-h) + var(--nav-gap) + var(--s-8)); }
 .toast { bottom: calc(var(--nav-h) + var(--nav-gap) + var(--s-3)); }
 
-/* ---- Fenster (Sheets): erhöhte Fläche mit feinem Champagner-Rand oben ---- */
+/* ---- Fenster ---- */
 .sheet {
-  border: 1px solid transparent; border-bottom: 0;
-  background: linear-gradient(180deg, var(--c-elevated), var(--c-surface) 46%) padding-box,
-    linear-gradient(180deg, rgba(234, 214, 171, .34), rgba(255, 255, 255, .07) 22%, rgba(255, 255, 255, .02) 60%) border-box;
-  box-shadow: 0 -30px 70px -30px rgba(0, 0, 0, .9);
+  border: 1px solid transparent; border-bottom: 0; border-radius: 30px 30px 0 0;
+  background: radial-gradient(90% 40% at 50% 0%, rgba(214, 178, 116, .14), rgba(214, 178, 116, 0) 70%) padding-box, linear-gradient(180deg, #1C263D, #121A2D 40%) padding-box,
+    linear-gradient(180deg, rgba(234, 214, 171, .6), rgba(255, 255, 255, .08) 20%, rgba(255, 255, 255, .02) 60%) border-box;
+  box-shadow: 0 -30px 70px -30px rgba(0, 0, 0, .95);
 }
-:root[data-theme='light'] .sheet { background: linear-gradient(180deg, #FFFEFB, var(--c-surface) 46%) padding-box, linear-gradient(180deg, rgba(165, 128, 63, .35), rgba(17, 27, 50, .06) 22%, transparent 60%) border-box; box-shadow: 0 -24px 60px -28px rgba(17, 27, 50, .35); }
-.sheet .grab { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.overlay { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+:root[data-theme='light'] .sheet { background: radial-gradient(90% 40% at 50% 0%, rgba(201, 160, 92, .16), rgba(201, 160, 92, 0) 70%) padding-box, linear-gradient(180deg, #FFFFFF, #FBF7EF 40%) padding-box, linear-gradient(180deg, rgba(165, 128, 63, .55), rgba(17, 27, 50, .06) 22%, transparent 60%) border-box; box-shadow: 0 -24px 60px -28px rgba(17, 27, 50, .35); }
+.sheet .grab { background: transparent; }
+.sheet h2 { font: 600 30px/1.1 var(--font-serif); }
+.overlay { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 
-/* ---- Schwebende Werkzeugleisten: Glas ---- */
+/* ---- Werkzeugleisten ---- */
 .toolbar { width: fit-content; margin: var(--s-3) auto 0; padding: 5px; gap: 4px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; box-shadow: var(--glass-shadow); }
 .toolbar .iconbtn.round, .fullbar .iconbtn.round { width: 42px; height: 42px; border: 0; background: transparent; color: var(--c-text); }
-.toolbar .iconbtn.round:active, .fullbar .iconbtn.round:active { background: var(--glass-on); }
+.toolbar .iconbtn.round:active, .fullbar .iconbtn.round:active { background: rgba(255, 255, 255, .1); }
 .toolbar .iconbtn svg, .fullbar .iconbtn svg { width: 19px; height: 19px; }
 .fullbar { padding: 5px; gap: 4px; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
 .three-tools .iconbtn { border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 
-/* ---- Inhalt: matte, leicht erhabene Flächen ---- */
-.card, .list, .fact, .hero-fact, .facts-table, .pcol, .empty {
-  background: var(--surface-raise); border: 1px solid var(--hair); box-shadow: var(--shadow-raise);
-}
-.card.flat { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
-.list .row + .row, .facts-table > div { border-top-color: var(--hair); }
-.row .ic { background: linear-gradient(180deg, rgba(201, 166, 107, .18), rgba(201, 166, 107, .08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); border-radius: 11px; }
-:root[data-theme='light'] .row .ic { background: linear-gradient(180deg, rgba(165, 128, 63, .16), rgba(165, 128, 63, .07)); }
-
-/* Energietyp: die wichtigste Kachel bekommt einen feinen Champagner-Rand */
-.hero-fact {
-  padding: var(--s-5) var(--s-4); border: 1px solid transparent;
-  background: var(--surface-raise) padding-box, linear-gradient(135deg, rgba(234, 214, 171, .55), rgba(234, 214, 171, .08) 35%, rgba(255, 255, 255, .04) 70%, rgba(234, 214, 171, .22)) border-box;
-}
-:root[data-theme='light'] .hero-fact { background: var(--surface-raise) padding-box, linear-gradient(135deg, rgba(165, 128, 63, .55), rgba(165, 128, 63, .1) 35%, rgba(17, 27, 50, .05) 70%, rgba(165, 128, 63, .25)) border-box; }
-.hero-fact .k { text-transform: uppercase; letter-spacing: .14em; font-size: 10.5px; font-weight: var(--fw-semibold); color: var(--c-gold); }
-.hero-fact .v { font-size: 30px; margin-top: 2px; }
-.hero-fact .chev { background: var(--glass-on); border-color: var(--hair); }
-.fact { padding: var(--s-3) var(--s-3) var(--s-4); }
-.fact .k { text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: var(--fw-semibold); }
-.fact .v { font-size: 15px; margin-top: 4px; }
-
-/* Kennzahlen als eigene Karte */
-.stats { border: 1px solid var(--hair); border-radius: var(--r-lg); background: var(--surface-raise); box-shadow: var(--shadow-raise); padding: var(--s-4) var(--s-2); }
-.stats div + div { border-left-color: var(--hair); }
-.stats b { font-size: 32px; color: var(--c-text); }
-.stats span { color: var(--c-muted); }
-
-/* Abschnittstitel: ruhige Versalien mit Gold-Strich */
-.section > h2 { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--c-muted); font-weight: var(--fw-semibold); }
-.section > h2::before { content: ''; width: 14px; height: 1px; background: var(--c-gold); opacity: .8; }
-
-/* ---- Segmentschalter und Chips: Glas-Schiene, gewählte Option als helle Pille ---- */
-.seg { padding: 4px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--c-bg) 55%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
-:root[data-theme='light'] .seg { background: rgba(17, 27, 50, .05); box-shadow: inset 0 1px 2px rgba(17, 27, 50, .08); }
-.seg button { transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
-.seg button[aria-pressed='true'] { background: linear-gradient(180deg, #2A3753, #1D2840); color: var(--c-gold-light); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 4px 12px -4px rgba(0, 0, 0, .6); }
-:root[data-theme='light'] .seg button[aria-pressed='true'] { background: #fff; color: var(--c-text); box-shadow: 0 1px 2px rgba(17, 27, 50, .1), 0 6px 14px -8px rgba(17, 27, 50, .3); }
-.chip { background: var(--surface-raise); border-color: var(--hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
-.chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--c-gold) 70%, transparent); background: linear-gradient(180deg, rgba(201, 166, 107, .2), rgba(201, 166, 107, .08)); }
-
-/* ---- Hauptaktion: Champagner mit Lichtkante statt flacher Fläche ---- */
-.btn { background: var(--surface-raise); border-color: var(--hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
-.btn.ghost { background: transparent; box-shadow: none; }
-.btn.primary { background: linear-gradient(180deg, #D8B87F, var(--c-gold)); border-color: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 26px -14px rgba(201, 166, 107, .75); }
-:root[data-theme='light'] .btn.primary { background: linear-gradient(180deg, #B48E4C, var(--c-gold)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 22px -14px rgba(165, 128, 63, .8); }
-
-/* ---- Chart: Bodygraph größer, Planetenspalten leichter ---- */
+/* ---- Chart: Bodygraph größer, Planetenspalten als Glas ---- */
 .chart-grid { grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
 @media (min-width: 420px) { .chart-grid { grid-template-columns: 54px minmax(0, 1fr) 54px; } }
 @media (min-width: 600px) { .chart-grid { grid-template-columns: 96px minmax(0, 1fr) 96px; gap: var(--s-4); } }
 @media (min-width: 900px) { .chart-grid { grid-template-columns: 120px minmax(0, 1fr) 120px; gap: var(--s-5); } }
-.pcol { background: transparent; box-shadow: none; border-color: var(--hair); }
+.pcol { border-radius: 16px; }
 .pcol button { padding: 4px 3px; font-size: 12px; }
 @media (min-width: 600px) { .pcol button { font-size: 14px; padding: 5px 9px; } }
 
-/* Lesbarkeit von Glas: Wer weniger Transparenz will (Systemeinstellung), bekommt deckende Flächen */
-@media (prefers-reduced-transparency: reduce) {
-  .header, .tabbar, .fullbar, .toolbar, .three-tools .iconbtn { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .tabbar, .fullbar, .toolbar { background: var(--glass-fill-solid) padding-box, var(--glass-rim) border-box; }
-  .header { background: var(--c-bg); }
-}
-@media (min-width: 900px) { .tabbar { display: none; } .content { padding-bottom: var(--s-10); } }
+/* Formulare */
+.field input, .field select, .field textarea { border-radius: 14px; background: rgba(4, 7, 16, .5); border-color: var(--hair); }
+:root[data-theme='light'] .field input, :root[data-theme='light'] .field select, :root[data-theme='light'] .field textarea { background: #fff; }
 
-/* Kopfzeile links: Logo in derselben Glas-Kugel wie der Profil-Knopf rechts (Symmetrie) */
-.header .brandless { display: grid; place-items: center; justify-self: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .6); }
-.header .brandless svg { width: 22px; height: 22px; }
-.header > .iconbtn:first-child { width: 40px; height: 40px; justify-self: center; border: 1px solid transparent; background: var(--glass-fill) padding-box, var(--glass-rim) border-box; }
+/* Lesbarkeit: „Transparenz reduzieren“ → deckend */
+@media (prefers-reduced-transparency: reduce) {
+  .header, .tabbar, .fullbar, .three-tools .iconbtn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar, .fullbar, .toolbar { background: var(--glass-fill-solid) padding-box, var(--glass-rim) border-box; }
+  .header { background: var(--night); }
+}
+@media (min-width: 900px) {
+  .tabbar { display: none; }
+  .content { padding-bottom: var(--s-10); }
+  .header .wordmark { visibility: hidden; }
+  .page-head h1 { font-size: 52px; }
+}

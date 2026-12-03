@@ -25,6 +25,16 @@ const NAV: { id: Route; Icon: typeof Home }[] = [
   { id: 'heute', Icon: Home }, { id: 'chart', Icon: Triangle }, { id: 'transite', Icon: Orbit }, { id: 'beziehungen', Icon: Heart }, { id: 'mehr', Icon: LayoutGrid },
 ];
 const title = (r: Route) => t((TAB_OF[r] === r ? 'nav.' + r : 'title.' + r) as MsgKey);
+const SUBS: Partial<Record<Route, MsgKey>> = {
+  chart: 'sub.chart', transite: 'sub.transite', beziehungen: 'sub.beziehungen', mehr: 'sub.mehr', profile: 'more.profiles.sub', akademie: 'more.academy.sub',
+  journal: 'more.journal.sub', meditation: 'more.meditation.sub', reports: 'more.reports.sub', dreid: 'more.dreid.sub', favoriten: 'more.favorites.sub',
+  einstellungen: 'sub.einstellungen', datenschutz: 'sub.datenschutz', ueber: 'sub.ueber',
+};
+/** Großer Seitentitel am Seitenanfang (wie im Beyblade X Planer) – scrollt und wischt mit der Seite. */
+function PageHead({ route, sub }: { route: Route; sub?: string }) {
+  if (route === 'heute') return null; // „Heute“ begrüßt selbst
+  return <div class="page-head"><h1>{title(route)}</h1>{(sub ?? (SUBS[route] ? t(SUBS[route]!) : '')) && <p>{sub ?? t(SUBS[route]!)}</p>}</div>;
+}
 
 function openSwitcher() {
   sheet.open({ title: t('common.switchProfile'), key: 'switch', body: () => <Switcher /> });
@@ -83,7 +93,8 @@ export function App() {
   if (!active || !calc) return <><div class="sky stars" /><Onboarding /><SheetHost /><ToastHost /></>;
   const tab = TAB_OF[route], sub = tab !== route;
   const shownTab = preview ?? tab;
-  const renderTab = (r: Tab) => {
+  const renderTab = (r: Tab) => <><PageHead route={r} sub={r === 'chart' ? `${active.name || t('common.noName')} · ${birthLine(active)}` : undefined} />{renderTabBody(r)}</>;
+  const renderTabBody = (r: Tab) => {
     switch (r) {
       case 'heute': return <Today profile={active} chart={calc.chart} />;
       case 'chart': return <ChartPage profile={active} chart={calc.chart} note={calc.note} />;
@@ -122,14 +133,17 @@ export function App() {
         </nav>
         <div class="main" ref={mainRef}>
           <header class="header">
-            {sub ? <button class="iconbtn" type="button" aria-label={t('common.back')} onClick={back}><ChevronLeft /></button> : <span class="brandless"><Logo size={26} /></span>}
-            <h1><span class="t-mob">{route === 'heute' || route === 'chart' ? t('app.name') : title(route)}</span><span class="t-desk">{title(route)}</span><span class="sub">{route === 'chart' ? `${active.name || 'Ohne Namen'} · ${birthLine(active)}` : route === 'heute' ? '' : ''}</span></h1>
+            {sub
+              ? <button class="backlink" type="button" aria-label={`${t('common.back')}: ${title('mehr')}`} onClick={back}><ChevronLeft /><span>{title('mehr')}</span></button>
+              : <a class="wordmark" href="#heute" aria-label={t('app.name')}><Logo size={24} /><span>{t('brand.word')}</span></a>}
+            <span class="header-title" aria-hidden="true" />
             <button class="iconbtn" type="button" aria-label={t('common.switchProfileAria', { name: active.name || t('common.noName') })} onClick={openSwitcher}>{active.avatar ? <Avatar name={active.name} src={active.avatar} size={30} /> : <UserRound />}</button>
           </header>
           <div class="edge-stack">
           {sub && <div class="edge-under content" aria-hidden="true" inert><More /></div>}
           <main class="content" id="main" key={isTab(route) ? 'tabs' : route}>
             {storageProblem() !== 'ok' && <p class="note warn" role="alert" style={{ marginTop: 12 }}>{t(storageProblem() === 'full' ? 'storage.full' : 'storage.blocked')}</p>}
+            {!isTab(route) && <PageHead route={route} />}
             {page}
           </main>
           </div>

@@ -35,7 +35,7 @@ export function Today({ profile, chart }: { profile: Profile; chart: Chart }) {
 
       <div class="split">
         <div>
-          <button type="button" class="card link" onClick={() => openGate(chart, sun.gate, { planet: 'sun', side: 't' })} aria-label={`Tagesenergie: Sonne in Tor ${sun.gate}`}>
+          <button type="button" class="card link hero" onClick={() => openGate(chart, sun.gate, { planet: 'sun', side: 't' })} aria-label={`Tagesenergie: Sonne in Tor ${sun.gate}`}>
             <span class="gatebadge num">{sun.gate}</span>
             <span style={{ flex: 1 }}>
               <span class="eyebrow">Tagesenergie · Sonne {sun.gate}.{sun.line}</span>
