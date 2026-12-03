@@ -2,7 +2,8 @@
  * Bodygraph als präzises SVG. Farben werden als Attribute gesetzt (nicht per CSS), damit der PNG/SVG-Export identisch aussieht.
  * Ebenen: p = bewusst, d = unbewusst, t = Transit, b = zweite Person (Composite).
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { attachPanZoom, type PanZoom } from '../lib/panZoom';
 import { CENTERS, CHANNELS, CENTER_GATES, GATE_CENTER, structureOf, type CenterId } from '../engine/hd';
 
 export type Mark = 'p' | 'd' | 't' | 'b';
@@ -78,42 +79,21 @@ export function Bodygraph(p: Props) {
   const { marks, palette: P, focus } = p;
   const gateSet = useMemo(() => new Set(Object.keys(marks).map(Number)), [marks]);
   const st = useMemo(() => structureOf(gateSet), [gateSet]);
-  const [vb, setVb] = useState(BASE);
+  const vb = BASE;
   const svg = useRef<SVGSVGElement>(null);
-  const ptrs = useRef(new Map<number, Pt>());
-  const moved = useRef(false);
-  const pinch = useRef<{ d: number; vb: typeof vb } | null>(null);
-
-  const clampVb = (x: number, y: number, w: number, h: number): typeof vb => {
-    w = Math.max(BASE[2] / 6, Math.min(BASE[2], w)); h = w * (BASE[3] / BASE[2]);
-    x = Math.max(BASE[0] - w * .3, Math.min(BASE[0] + BASE[2] - w * .7, x)); y = Math.max(BASE[1] - h * .3, Math.min(BASE[1] + BASE[3] - h * .7, y));
-    return [x, y, w, h];
-  };
-  const zoomAt = (factor: number, cx?: number, cy?: number) => setVb((v) => {
-    const w = v[2] / factor; const px = cx ?? v[0] + v[2] / 2, py = cy ?? v[1] + v[3] / 2;
-    return clampVb(px - (px - v[0]) * (w / v[2]), py - (py - v[1]) * (w / v[2]), w, 0);
-  });
-  useEffect(() => { if (p.viewRef) p.viewRef.current = { zoom: (fz) => zoomAt(fz), reset: () => setVb(BASE) }; });
+  const pz = useRef<PanZoom | null>(null);
+  // Zoom/Verschieben: eigener, flüssiger Gesten-Baustein (lib/panZoom.ts) – kein Neuzeichnen pro Bewegung
+  useEffect(() => {
+    if (!p.zoomable || !svg.current) return;
+    const h = attachPanZoom(svg.current, () => {});
+    pz.current = h;
+    return () => { h.destroy(); pz.current = null; };
+  }, [p.zoomable]);
+  useEffect(() => { if (p.viewRef) p.viewRef.current = { zoom: (fz) => pz.current?.zoomBy(fz), reset: () => pz.current?.reset() }; });
   useEffect(() => { if (p.svgRef) p.svgRef.current = svg.current; });
-  useEffect(() => { if (!p.zoomable) setVb(BASE); }, [p.zoomable]);
+  useEffect(() => { pz.current?.reset(false); }, [p.full]);
 
-  const toSvg = (cx: number, cy: number): Pt => { const r = svg.current!.getBoundingClientRect(); const s = Math.max(vb[2] / r.width, vb[3] / r.height); const ox = (r.width * s - vb[2]) / 2, oy = (r.height * s - vb[3]) / 2; return [vb[0] - ox + (cx - r.left) * s, vb[1] - oy + (cy - r.top) * s]; };
-  const onDown = (e: PointerEvent) => { if (!p.zoomable) return; try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* egal */ } ptrs.current.set(e.pointerId, [e.clientX, e.clientY]); moved.current = false; if (ptrs.current.size === 2) { const [a, b] = [...ptrs.current.values()]; pinch.current = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb }; } };
-  const onMove = (e: PointerEvent) => {
-    if (!p.zoomable || !ptrs.current.has(e.pointerId)) return;
-    const prev = ptrs.current.get(e.pointerId)!; ptrs.current.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.current.size === 2 && pinch.current) {
-      const [a, b] = [...ptrs.current.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); const c = toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-      const pv = pinch.current.vb, fz = d / pinch.current.d, w = pv[2] / fz; moved.current = true;
-      setVb(clampVb(c[0] - (c[0] - pv[0]) * (w / pv[2]), c[1] - (c[1] - pv[1]) * (w / pv[2]), w, 0)); return;
-    }
-    const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
-    if (Math.abs(dx) + Math.abs(dy) > 2) moved.current = true;
-    if (vb[2] < BASE[2] - 1) { const r = svg.current!.getBoundingClientRect(), s = Math.max(vb[2] / r.width, vb[3] / r.height); setVb((v) => clampVb(v[0] - dx * s, v[1] - dy * s, v[2], 0)); }
-  };
-  const onUp = (e: PointerEvent) => { ptrs.current.delete(e.pointerId); if (ptrs.current.size < 2) pinch.current = null; };
-  const onWheel = (e: WheelEvent) => { if (!p.zoomable || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const c = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, c[0], c[1]); };
-  const guard = (fn?: () => void) => (e: Event) => { if (moved.current) { moved.current = false; e.stopPropagation(); return; } fn?.(); };
+  const guard = (fn?: () => void) => () => fn?.(); // Tipps nach Zieh-/Zoombewegungen fängt lib/panZoom.ts ab
   const key = (fn?: () => void) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn?.(); } };
 
   const colorOf = (m: Mark) => P[m];
@@ -126,8 +106,7 @@ export function Bodygraph(p: Props) {
   let order = 0;
   const anim = p.animate ? ' hd-anim' : '';
   return (
-    <svg ref={svg} viewBox={vb.join(' ')} role={p.interactive ? 'group' : 'img'} aria-label={p.label} class={anim} data-zoomed={vb[2] < BASE[2] - 1 ? '' : undefined}
-      onPointerDown={onDown as any} onPointerMove={onMove as any} onPointerUp={onUp as any} onPointerCancel={onUp as any} onLostPointerCapture={onUp as any} onWheel={onWheel as any}
+    <svg ref={svg} viewBox={vb.join(' ')} role={p.interactive ? 'group' : 'img'} aria-label={p.label} class={anim}
       xmlns="http://www.w3.org/2000/svg" font-family="Inter Variable, Inter, -apple-system, Segoe UI, sans-serif">
       {P.bg && <rect x={BASE[0] - 400} y={BASE[1] - 400} width={BASE[2] + 800} height={BASE[3] + 800} fill={P.bg} />}
       {/* Kanäle: Grundlinie */}

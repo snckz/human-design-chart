@@ -3,6 +3,7 @@ import { ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCcw, Share2, Zap, Compass,
 import { CENTERS, CENTER_GATES, PLANETS, structureOf, type Chart, type PlanetId, type Side } from '../engine/hd';
 import * as C from '../data/content.de';
 import { Bodygraph, exportPng, marksFrom, usePalette, type Focus } from '../ui/Bodygraph';
+import { ChartReading } from '../ui/ChartReading';
 import { Segmented, sheet, toast, Row, Section } from '../ui/kit';
 import { openAuthority, openCenter, openChannel, openCross, openDefinition, openGate, openProfile, openType, openVariable, crossLabel } from '../ui/details';
 import { useStore, type Profile } from '../lib/store';
@@ -113,7 +114,10 @@ export function ChartPage({ profile, chart, note }: { profile: Profile; chart: C
             <div><b class="num">{st.channels.length}</b><span>{st.channels.length === 1 ? 'Kanal' : 'Kanäle'} definiert</span></div>
             <div><b class="num">{Object.keys(marks).length}</b><span>Tore aktiviert</span></div>
           </div>
-          <Section title="Auswertung">
+          <Section title="Dein Chart in Worten">
+            <ChartReading chart={chart} profile={profile} />
+          </Section>
+          <Section title="Einzelne Themen">
             <div class="list">
               <Row icon={<Layers />} title="Definition" sub={C.DEFINITIONS[chart.definition][0]} onClick={() => openDefinition(chart)} />
               <Row icon={<Target />} title="Inkarnationskreuz" sub={`${crossLabel(chart)} · ${chart.crossGates.slice(0, 2).join('/')} | ${chart.crossGates.slice(2).join('/')}`} onClick={() => openCross(chart)} />

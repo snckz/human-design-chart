@@ -114,3 +114,16 @@ describe('Inline-Styles (Preact 11)', async () => {
     expect(pxValue('padding', '0 4px')).toBe('0 4px');
   });
 });
+
+describe('Chart in Worten', async () => {
+  const { keyFacts, summaryParagraphs } = await import('../src/ui/ChartReading');
+  it('Eckdaten und Zusammenfassung für das Referenzchart', () => {
+    const r = compute(new Date('2000-11-19T15:08:00Z'));
+    const f = Object.fromEntries(keyFacts(r));
+    expect(f['Energietyp']).toBe('Projektor');
+    expect(f['Inkarnationskreuz']).toMatch(/Ansteckung/);
+    expect(f['Kanäle']).toMatch(/16-48/);
+    const s = summaryParagraphs(r).join(' ');
+    expect(s).toMatch(/Strategie/); expect(s).toMatch(/4\/6/); expect(s).not.toMatch(/undefined/);
+  });
+});
