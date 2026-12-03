@@ -58,5 +58,7 @@ describe('Wischgeste: Entscheidung beim Loslassen (Werte aus dem Beyblade X Plan
     expect(swipeStep(-15, 0, 30, 2)).toBe(0); // unter FLICK_MIN_DX
     expect(swipeStep(-50, 60, 200)).toBe(0); // eher senkrecht
     expect(swipeStep(-80, 0, 1200)).toBe(0); // zu lange geschoben
+    expect(swipeStep(-220, 10, 2500, 0.05, 390)).toBe(1); // langsam, aber über die Hälfte gezogen → umblättern
+    expect(swipeStep(-150, 10, 2500, 0.05, 390)).toBe(0); // langsam und unter der Hälfte → zurück
   });
 });
