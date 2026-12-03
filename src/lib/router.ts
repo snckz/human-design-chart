@@ -13,9 +13,33 @@ function parse(): { route: Route; param: string } {
   const [r, ...rest] = h.split('/');
   return { route: (ROUTES as string[]).includes(r) ? (r as Route) : 'heute', param: rest.join('/') };
 }
+import { isIos } from './tabSwipe';
+export const TABS: Tab[] = ['heute', 'chart', 'transite', 'beziehungen', 'mehr'];
+export const isTab = (r: Route): r is Tab => (TABS as Route[]).includes(r);
+
+/**
+ * Seite wechseln. iPhone/iPad: ohne neuen Verlaufseintrag (wie im Beyblade X Planer) – sonst blättert iOS bei einem
+ * Wisch vom Bildschirmrand selbst durch den Verlauf und schiebt Standbilder übereinander; so gehört der Wisch der App.
+ */
 export function go(route: Route, param = '') {
   const h = '#' + route + (param ? '/' + encodeURIComponent(param) : '');
-  if (location.hash !== h) location.hash = h; else window.dispatchEvent(new HashChangeEvent('hashchange'));
+  if (location.hash === h) { window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
+  if (isIos()) { history.replaceState(history.state, '', location.pathname + location.search + h); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+  else location.hash = h;
+}
+/** Interne Links (#…) über `go` leiten – damit gilt die Verlaufsregel auch für Leiste und Verknüpfungen. */
+export function routeLinks() {
+  const f = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    if (!a || a.target) return;
+    e.preventDefault();
+    let h = ''; try { h = decodeURIComponent(a.getAttribute('href')!.slice(1)); } catch { /* ungültig */ }
+    const [r, ...rest] = h.split('/');
+    go((ROUTES as string[]).includes(r) ? (r as Route) : 'heute', rest.join('/'));
+  };
+  document.addEventListener('click', f);
+  return () => document.removeEventListener('click', f);
 }
 export function useRoute() {
   const [r, setR] = useState(parse);

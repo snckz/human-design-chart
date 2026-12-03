@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Home, Triangle, Orbit, Heart, LayoutGrid, ChevronLeft, UserRound, Check, UserPlus, NotebookPen, Wind } from 'lucide-preact';
-import { go, TAB_OF, useRoute, type Route } from './lib/router';
+import { go, isTab, routeLinks, TAB_OF, TABS, useRoute, type Route, type Tab } from './lib/router';
+import { TabPager } from './ui/TabPager';
+import { attachEdgeBack, slideBack, type EdgeLayers } from './lib/edgeBack';
 import { chartFor, getState, setActive, storageProblem, useStore } from './lib/store';
 import { Row, SheetHost, ToastHost, sheet } from './ui/kit';
 import { Logo } from './ui/Logo';
@@ -39,10 +41,33 @@ function Switcher() {
 
 export function App() {
   const { route, param } = useRoute();
+  useEffect(routeLinks, []);
+  const [preview, setPreview] = useState<Tab | null>(null);
   const state = useStore((s) => s);
   const active = state.profiles.find((p) => p.id === state.activeId) ?? state.profiles[0];
   const calc = useMemo(() => (active ? chartFor(active) : null), [active]);
   const relevant = useMemo(() => (calc ? relevantArticles(calc.chart) : new Set<string>()), [calc]);
+  // Zurückwischen vom linken Rand (Unterseiten → Mehr), wie im Beyblade X Planer
+  const mainRef = useRef<HTMLDivElement>(null);
+  const subRef = useRef(false);
+  subRef.current = TAB_OF[route] !== route;
+  const layers = (): EdgeLayers | null => {
+    const m = mainRef.current, page = m?.querySelector<HTMLElement>('.edge-stack > main.content'), under = m?.querySelector<HTMLElement>('.edge-under');
+    if (!page || !under) return null;
+    under.classList.add('is-peek');
+    return { page, under };
+  };
+  const unpeek = () => mainRef.current?.querySelector('.edge-under')?.classList.remove('is-peek');
+  useEffect(() => {
+    const m = mainRef.current; if (!m) return;
+    return attachEdgeBack(m, {
+      canBack: () => subRef.current && !document.querySelector('.sheet') && document.documentElement.style.overflow !== 'hidden',
+      start: layers,
+      back: () => { go('mehr'); requestAnimationFrame(unpeek); },
+      cancel: unpeek,
+    });
+  }, [!!active]);
+  const back = () => void slideBack(async () => { const l = layers(); await new Promise((r) => requestAnimationFrame(r)); return l; }, () => { go('mehr'); requestAnimationFrame(unpeek); });
   const [sys, setSys] = useState(() => matchMedia('(prefers-color-scheme: light)').matches);
   useEffect(() => { const m = matchMedia('(prefers-color-scheme: light)'); const f = () => setSys(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   setLocale(state.settings.locale);
@@ -57,12 +82,18 @@ export function App() {
 
   if (!active || !calc) return <><div class="sky stars" /><Onboarding /><SheetHost /><ToastHost /></>;
   const tab = TAB_OF[route], sub = tab !== route;
-  const page = (() => {
-    switch (route) {
+  const shownTab = preview ?? tab;
+  const renderTab = (r: Tab) => {
+    switch (r) {
       case 'heute': return <Today profile={active} chart={calc.chart} />;
       case 'chart': return <ChartPage profile={active} chart={calc.chart} note={calc.note} />;
       case 'transite': return <Transits chart={calc.chart} name={active.name} />;
       case 'beziehungen': return <Relations activeId={active.id} key={active.id} />;
+      default: return <More />;
+    }
+  };
+  const page = isTab(route) ? <TabPager tabs={TABS} current={route} render={renderTab} onChange={(next) => go(next)} onPreview={setPreview} swipeArea=".main" /> : (() => {
+    switch (route) {
       case 'profile': return <Profiles param={param} />;
       case 'akademie': return <Academy param={param} relevant={relevant} />;
       case 'journal': return <Journal profile={active} chart={calc.chart} param={param} />;
@@ -89,20 +120,23 @@ export function App() {
           <a href="#meditation" aria-current={route === 'meditation' ? 'page' : undefined}><Wind />{t('title.meditation')}</a>
           <div class="foot">{active.name || 'Aktives Profil'} · {C.TYPES[calc.chart.type].name}</div>
         </nav>
-        <div class="main">
+        <div class="main" ref={mainRef}>
           <header class="header">
-            {sub ? <button class="iconbtn" type="button" aria-label={t('common.back')} onClick={() => go('mehr')}><ChevronLeft /></button> : <span class="brandless"><Logo size={26} /></span>}
+            {sub ? <button class="iconbtn" type="button" aria-label={t('common.back')} onClick={back}><ChevronLeft /></button> : <span class="brandless"><Logo size={26} /></span>}
             <h1><span class="t-mob">{route === 'heute' || route === 'chart' ? t('app.name') : title(route)}</span><span class="t-desk">{title(route)}</span><span class="sub">{route === 'chart' ? `${active.name || 'Ohne Namen'} · ${birthLine(active)}` : route === 'heute' ? '' : ''}</span></h1>
             <button class="iconbtn" type="button" aria-label={t('common.switchProfileAria', { name: active.name || t('common.noName') })} onClick={openSwitcher}>{active.avatar ? <Avatar name={active.name} src={active.avatar} size={30} /> : <UserRound />}</button>
           </header>
-          <main class="content" id="main" key={route}>
+          <div class="edge-stack">
+          {sub && <div class="edge-under content" aria-hidden="true" inert><More /></div>}
+          <main class="content" id="main" key={isTab(route) ? 'tabs' : route}>
             {storageProblem() !== 'ok' && <p class="note warn" role="alert" style={{ marginTop: 12 }}>{t(storageProblem() === 'full' ? 'storage.full' : 'storage.blocked')}</p>}
             {page}
           </main>
+          </div>
         </div>
       </div>
       <nav class="tabbar" aria-label={t('nav.main')}>
-        {NAV.map(({ id, Icon }) => <a key={id} href={'#' + id} aria-current={tab === id ? 'page' : undefined}><Icon />{title(id)}</a>)}
+        {NAV.map(({ id, Icon }) => <a key={id} href={'#' + id} aria-current={shownTab === id ? 'page' : undefined}><Icon />{title(id)}</a>)}
       </nav>
       <SheetHost />
       <ToastHost />
