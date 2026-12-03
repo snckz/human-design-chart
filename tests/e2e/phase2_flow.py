@@ -48,6 +48,12 @@ async def main():
         await pg.get_by_role('button', name='Familie', exact=True).tap(); await pg.wait_for_timeout(200)
         check('Gruppenfilter', await pg.locator('.list .row').count() == 1)
         await shot('04-profile')
+        # Mehrdeutiger Ort ohne Auswahl wird nicht still aufgelöst
+        await pg.get_by_role('button', name='Neues Profil').first.tap(); await pg.wait_for_timeout(500)
+        await pg.fill('#pf-name', 'Ana'); await pg.fill('#pf-date', '1990-01-01'); await pg.fill('#pf-time', '10:00'); await pg.fill('#pf-place', 'Córdoba'); await pg.locator('#pf-name').focus(); await pg.wait_for_timeout(300)
+        await pg.get_by_role('button', name='Profil anlegen').tap(); await pg.wait_for_timeout(400)
+        check('Mehrdeutiger Ort verlangt Auswahl', 'Mehrere Orte heißen so' in await pg.inner_text('.sheet'))
+        await pg.get_by_role('button', name='Schließen').tap(); await pg.wait_for_timeout(500)
         # Kreuzname für jedes Profil vorhanden
         await pg.goto(U + '#chart'); await pg.wait_for_timeout(800)
         check('Kreuzname angezeigt', 'Kreuz' in await pg.inner_text('main'))
@@ -111,7 +117,7 @@ async def main():
         fav = await pg.inner_text('main')
         check('Favoriten: Profil und Tor', 'Carmen Alina' in fav and 'Tor 16' in fav)
         await pg.goto(U + '#einstellungen'); await pg.wait_for_timeout(500)
-        check('Sprache wählbar', await pg.locator('#lang').count() == 1 and await pg.get_attribute('html', 'lang') == 'de')
+        check('Sprache angezeigt', 'App-Sprache' in await pg.inner_text('main') and await pg.get_attribute('html', 'lang') == 'de')
         # Heute: Schnellzugriff Journal
         await pg.goto(U + '#heute'); await pg.wait_for_timeout(800)
         check('Heute: Journal-Schnellzugriff', 'Heute notieren' in await pg.inner_text('main'))

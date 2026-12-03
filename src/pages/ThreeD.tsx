@@ -26,6 +26,7 @@ const gateZ = (g: number) => DEPTH[GATE_CENTER[g]] + THICK / 2 + 0.5;
 interface Cam { yaw: number; pitch: number; zoom: number }
 const DEFAULT_CAM: Cam = { yaw: -0.5, pitch: 0.12, zoom: 1 };
 const hexA = (hex: string, a: number) => { const m = hex.replace('#', ''); if (m.length < 6) return hex; return `rgba(${parseInt(m.slice(0, 2), 16)},${parseInt(m.slice(2, 4), 16)},${parseInt(m.slice(4, 6), 16)},${a})`; };
+const ink = (c: string) => { const m = c.replace('#', ''); if (m.length < 6) return '#FFFFFF'; const l = parseInt(m.slice(0, 2), 16) * 0.299 + parseInt(m.slice(2, 4), 16) * 0.587 + parseInt(m.slice(4, 6), 16) * 0.114; return l > 150 ? '#14182A' : '#FFFFFF'; };
 const shade = (hex: string, k: number) => { const m = hex.replace('#', ''); if (m.length < 6) return hex; const f = (i: number) => Math.max(0, Math.min(255, Math.round(parseInt(m.slice(i, i + 2), 16) * k))); return `rgb(${f(0)},${f(2)},${f(4)})`; };
 
 export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
@@ -35,7 +36,7 @@ export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
   const [spin, setSpin] = useState(!(settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches));
   const canvas = useRef<HTMLCanvasElement>(null);
   const cam = useRef<Cam>({ ...DEFAULT_CAM });
-  const hits = useRef<{ c: CenterId; poly: Pt[] }[]>([]);
+  const hits = useRef<{ c: CenterId; poly: Pt[]; z: number }[]>([]);
   const chHits = useRef<{ k: string; a: Pt; b: Pt }[]>([]);
   const drawRef = useRef<() => void>(() => {});
   const marks: Marks = useMemo(() => marksFrom([
@@ -75,7 +76,7 @@ export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
           faces.push({ vs: [front[i], front[j], back[j], back[i]], n: [ey / len, -ex / len, 0] });
         }
         for (const fc of faces) {
-          const rn = rot(fc.n); if (rn[2] <= 0.001) continue; // Rückseiten weglassen
+          const rn = rot(fc.n); if (rn[2] < -1e-6) continue; // Rückseiten weglassen (Kanten-Flächen bleiben antippbar)
           const pr = fc.vs.map(proj); const z = pr.reduce((s, p) => s + p[2], 0) / pr.length;
           const lum = 0.62 + 0.38 * Math.max(0, rn[0] * light[0] + rn[1] * light[1] + rn[2] * light[2]);
           const isFront = fc.n[2] === 1;
@@ -84,7 +85,7 @@ export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
             ctx.fillStyle = shade(base.startsWith('#') ? base : '#1B2639', isFront ? lum : lum * 0.82); ctx.fill();
             ctx.strokeStyle = def ? hexA(P.classic ? '#7B6A55' : (P.def.startsWith('#') ? P.def : '#CDB27E'), 0.9) : P.line; ctx.lineWidth = 1; ctx.stroke();
           } });
-          if (isFront) hits.current.push({ c, poly: pr.map((p) => [p[0], p[1]] as Pt) });
+          hits.current.push({ c, poly: pr.map((p) => [p[0], p[1]] as Pt), z });
         }
       }
       // Kanäle in Segmenten (für korrekte Tiefe)
@@ -112,7 +113,7 @@ export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
         items.push({ z: p[2] + 0.05, draw: () => {
           ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fillStyle = P[ms[0]]; ctx.fill();
           if (ms[1]) { ctx.beginPath(); ctx.arc(p[0], p[1], r, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = P[ms[1]]; ctx.fill(); }
-          if (r > 4.5) { ctx.fillStyle = ms[0] === 'p' && !P.classic ? '#14182A' : '#FFFFFF'; ctx.font = `600 ${Math.round(r * 1.25)}px Inter Variable, Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(g), p[0], p[1] + 0.5); }
+          if (r > 4.5) { ctx.fillStyle = ink(P[ms[1] ?? ms[0]]); ctx.font = `600 ${Math.round(r * 1.25)}px Inter Variable, Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(g), p[0], p[1] + 0.5); }
         } });
       }
       items.sort((x, y) => x.z - y.z).forEach((it) => it.draw());
@@ -149,7 +150,7 @@ export function ThreeD({ profile, chart }: { profile: Profile; chart: Chart }) {
     if (moved.current || e.type !== 'pointerup') return;
     const r = canvas.current!.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const inside = (poly: Pt[]) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) o = !o; } return o; };
-    const hit = [...hits.current].reverse().find((h) => inside(h.poly));
+    const hit = [...hits.current].sort((p, q) => q.z - p.z).find((h) => inside(h.poly)); // vorderste Fläche zuerst
     if (hit) { openCenter(chart, hit.c); return; }
     let best: { k: string; d: number } | null = null;
     for (const h of chHits.current) {

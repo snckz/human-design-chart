@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Home, Triangle, Orbit, Heart, LayoutGrid, ChevronLeft, UserRound, Check, UserPlus, NotebookPen, Wind } from 'lucide-preact';
 import { go, TAB_OF, useRoute, type Route } from './lib/router';
-import { chartFor, getState, isStorageOk, setActive, useStore } from './lib/store';
+import { chartFor, getState, setActive, storageProblem, useStore } from './lib/store';
 import { Row, SheetHost, ToastHost, sheet } from './ui/kit';
 import { Logo } from './ui/Logo';
 import { Today } from './pages/Today';
@@ -96,7 +96,7 @@ export function App() {
             <button class="iconbtn" type="button" aria-label={t('common.switchProfileAria', { name: active.name || t('common.noName') })} onClick={openSwitcher}>{active.avatar ? <Avatar name={active.name} src={active.avatar} size={30} /> : <UserRound />}</button>
           </header>
           <main class="content" id="main" key={route}>
-            {!isStorageOk() && <p class="note warn" style={{ marginTop: 12 }}>{t('storage.blocked')}</p>}
+            {storageProblem() !== 'ok' && <p class="note warn" role="alert" style={{ marginTop: 12 }}>{t(storageProblem() === 'full' ? 'storage.full' : 'storage.blocked')}</p>}
             {page}
           </main>
         </div>

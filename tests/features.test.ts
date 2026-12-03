@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compute, WHEEL, CROSS_TABLES } from '../src/engine/hd';
+import { resolveTz } from '../src/engine/time';
 import { loadWorld, searchPlaces, exactPlace, placeHint } from '../src/lib/places';
 import { streak } from '../src/pages/Journal';
 import { cleanEntry, cleanProfile, importData, exportData, getState, saveEntry, deleteEntry, addProfile, deleteProfile, logSession } from '../src/lib/store';
@@ -43,7 +44,10 @@ describe('Weltweite Ortssuche', () => {
     expect(sp.some((p) => p.tz === 'America/Chicago')).toBe(true);
     expect(placeHint(sp.find((p) => p.world)!)).toMatch(/·/); // USA hat mehrere Zeitzonen
     const zh = searchPlaces('Zurich'); expect(zh[0].tz).toBe('Europe/Zurich'); // ohne Umlaut
-    expect(exactPlace('Kathmandu')?.tz).toBe('Asia/Kathmandu');
+    expect((exactPlace('Kathmandu') as { tz: string }).tz).toBe('Asia/Kathmandu');
+    expect(exactPlace('Córdoba')).toBe('ambiguous'); // Spanien, Argentinien, Mexiko
+    expect((exactPlace('Córdoba, Spanien') as { tz: string }).tz).toBe('Europe/Madrid');
+    expect((exactPlace('Wien') as { tz: string }).tz).toBe('Europe/Vienna');
     expect(searchPlaces('Gmunden')[0]?.tz).toBe('Europe/Vienna'); // kleine österreichische Stadt
   });
 });
@@ -82,6 +86,14 @@ describe('Journal, Meditation, Datensicherung', () => {
     expect(ms.length).toBe(7);
     ms.forEach((m) => { expect(m.steps.length).toBeGreaterThan(2); expect(m.breath.reduce((a, b) => a + b, 0)).toBeGreaterThan(0); });
     expect(ms.find((m) => m.id === 'zentren')!.steps.join(' ')).toMatch(/Milz: offen/);
+  });
+});
+
+describe('Zeitzonen-Aliase', () => {
+  it('löst neuere und ältere IANA-Namen auf', () => {
+    expect(resolveTz('Europe/Vienna')).toBe('Europe/Vienna');
+    expect(resolveTz('Europe/Kyiv')).toMatch(/Europe\/Kyi?e?v/);
+    expect(resolveTz('Mars/Olympus')).toBeNull();
   });
 });
 

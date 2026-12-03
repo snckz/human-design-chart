@@ -55,7 +55,9 @@ const de = {
   'common.active': 'aktiv',
   'common.version': 'Version {v}',
   'settings.language': 'Sprache',
-  'settings.language.hint': 'Die App ist für weitere Sprachen vorbereitet. Aktuell ist Deutsch verfügbar.',
+  'settings.language.current': 'Deutsch',
+  'settings.language.hint': 'Die App ist technisch für weitere Sprachen vorbereitet. Sobald eine Übersetzung vorliegt, erscheint hier die Auswahl.',
+  'storage.full': 'Der Speicher dieser App ist voll – die letzte Änderung wurde nicht gesichert. Exportiere eine Sicherung und entferne große Profilbilder oder alte Journal-Einträge.',
   'storage.blocked': 'Speichern ist auf diesem Gerät blockiert (z. B. privater Modus). Änderungen gehen beim Schließen verloren.',
 };
 export type Dict = Record<keyof typeof de, string>;

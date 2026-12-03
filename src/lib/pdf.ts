@@ -18,7 +18,10 @@ const M = 18, PW = 210, PH = 297, CW = PW - 2 * M;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Zeichen, die die Standardschrift (WinAnsi) nicht kennt, sauber ersetzen. */
-const clean = (s: string) => s.replace(/→/g, '->').replace(/↔/g, '<->').replace(/≈/g, 'ca.').replace(/[☉⊕☊☋☽☿♀♂♃♄♅♆♇︎]/g, '').replace(/[  ]/g, ' ')
+const TRANSLIT: Record<string, string> = { 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ı': 'i', 'İ': 'I', 'ħ': 'h', 'Ħ': 'H', 'ŋ': 'ng', 'ſ': 's', 'ŀ': 'l', 'Ŀ': 'L', 'ĸ': 'k', 'Œ': 'OE', 'œ': 'oe', 'ș': 's', 'Ș': 'S', 'ț': 't', 'Ț': 'T' };
+/** Latin-1 bleibt erhalten, alles andere wird – wo möglich – ohne diakritische Zeichen geschrieben (Łódź → Lodz). */
+const latin = (s: string) => s.replace(/[^\x00-\u00FF„“”‘’‚–—…•€™]/g, (ch) => TRANSLIT[ch] ?? ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+const clean = (s: string) => latin(s.replace(/→/g, '->').replace(/↔/g, '<->').replace(/≈/g, 'ca.')).replace(/[☉⊕☊☋☽☿♀♂♃♄♅♆♇︎]/g, '').replace(/[  ]/g, ' ')
   .replace(/[^\x20-\x7E -ÿ„“”‘’‚–—…•€™\n]/g, '');
 
 class Doc {
@@ -39,6 +42,9 @@ class Doc {
     for (const line of l) { this.ensure(h); this.pdf.text(line, x, this.y, { baseline: 'top' }); this.y += h; }
     this.y += o.gap ?? 2;
   }
+  /** Höhe eines Absatzes vorab berechnen (für zusammenhängende Blöcke). */
+  measure(t: string, size = 9.5, indent = 0) { this.font(size); return this.lines(t, CW - indent).length * this.lh(size) + 2; }
+  keep(h: number) { this.ensure(Math.min(h, PH - 2 * M - 20)); }
   bullet(t: string) { this.font(9.5, 'normal', GOLD); this.ensure(5); this.pdf.text('•', M + 1, this.y, { baseline: 'top' }); this.p(t, { indent: 5, gap: 1 }); }
   rule(color = RULE) { this.pdf.setDrawColor(color); this.pdf.setLineWidth(0.25); this.pdf.line(M, this.y, PW - M, this.y); }
   kv(rows: [string, string][], x = M, w = CW, labelW = 34) {
@@ -61,13 +67,14 @@ class Doc {
   blob() { return this.pdf.output('blob'); }
 }
 
+const nameOf = (n: string, fb = 'Ohne Namen') => clean(n).trim() || fb;
 const birthLine = (p: Profile) => `${pad(p.d)}.${pad(p.mo)}.${p.y} · ${p.noTime ? 'Geburtszeit unbekannt (12:00)' : `${pad(p.h)}:${pad(p.mi)} Uhr`} · ${p.place || p.tz.replace(/_/g, ' ')}`;
 const actStr = (a: { gate: number; line: number }) => `${a.gate}.${a.line}`;
 
 function cover(d: Doc, label: string, name: string, sub: string) {
   d.font(8, 'bold', GOLD); d.pdf.setCharSpace(1.2); d.pdf.text('HUMAN DESIGN CHART', M, d.y, { baseline: 'top' }); d.pdf.setCharSpace(0);
   d.font(8, 'normal', MUTED); d.pdf.text(clean(label), PW - M, d.y, { baseline: 'top', align: 'right' }); d.y += 10;
-  d.font(30, 'normal', NAVY, 'times'); const l = d.lines(name || 'Ohne Namen'); d.pdf.text(l, M, d.y, { baseline: 'top' }); d.y += l.length * d.lh(30);
+  d.font(30, 'normal', NAVY, 'times'); const l = d.lines(nameOf(name)); d.pdf.text(l, M, d.y, { baseline: 'top' }); d.y += l.length * d.lh(30);
   d.font(10, 'normal', MUTED); d.pdf.text(clean(sub), M, d.y, { baseline: 'top' }); d.y += 7;
   d.pdf.setDrawColor(GOLD); d.pdf.setLineWidth(0.5); d.pdf.line(M, d.y, M + 24, d.y); d.y += 7;
 }
@@ -105,7 +112,7 @@ function basics(chart: Chart): [string, string][] {
 
 export async function chartReport(profile: Profile, detail: boolean): Promise<Blob> {
   const { chart } = chartFor(profile), T = C.TYPES[chart.type], A = C.AUTHORITIES[chart.authority];
-  const d = new Doc(`Human Design Report – ${profile.name || 'Ohne Namen'}`);
+  const d = new Doc(`Human Design Report – ${nameOf(profile.name)}`);
   cover(d, detail ? 'Ausführlicher Report' : 'Kompakt-Report', profile.name, birthLine(profile));
   await graphBlock(d, chart, null, basics(chart));
   d.font(7.5, 'normal', MUTED); d.pdf.text('Rot = Design (unbewusst) · Schwarz = Persönlichkeit (bewusst) · Gold = definiertes Zentrum', M, d.y, { baseline: 'top' }); d.y += 6;
@@ -126,6 +133,7 @@ export async function chartReport(profile: Profile, detail: boolean): Promise<Bl
   d.h2('Zentren');
   (CENTERS as CenterId[]).forEach((c) => {
     const def = chart.defined.includes(c), X = C.CENTERS[c];
+    d.keep(d.lh(10.5) + d.measure(def ? X.def : X.undef, 9) + (!def && detail ? d.measure(X.q, 9) + 4 : 0));
     d.h3(`${X.name} – ${def ? 'definiert' : 'offen'}`, X.theme);
     d.p(def ? X.def : X.undef, { size: 9 });
     if (!def && detail) d.p(`Frage an dich: ${X.q}`, { size: 9, style: 'italic', color: MUTED });
@@ -133,7 +141,7 @@ export async function chartReport(profile: Profile, detail: boolean): Promise<Bl
 
   d.h2(`Kanäle (${chart.channels.length})`);
   if (!chart.channels.length) d.p('Keine definierten Kanäle – alle Zentren sind offen.');
-  chart.channels.forEach((ch) => { const [n, circ, mean] = C.CHANNELS[ch.key]; d.h3(`${ch.key} · ${n}`, circ); d.p(mean, { size: 9 }); });
+  chart.channels.forEach((ch) => { const [n, circ, mean] = C.CHANNELS[ch.key]; d.keep(d.lh(10.5) + d.measure(mean, 9)); d.h3(`${ch.key} · ${n}`, circ); d.p(mean, { size: 9 }); });
 
   if (detail) {
     d.h2('Aktivierte Tore');
@@ -141,6 +149,7 @@ export async function chartReport(profile: Profile, detail: boolean): Promise<Bl
     gates.forEach((g) => {
       const G = C.GATES[g], st = chart.gates[g];
       const who = st.acts.map((a) => `${PLANETS.find((p) => p.id === a.planet)!.name} ${a.side === 'p' ? 'P' : 'D'} ${a.gate}.${a.line}`).join(', ');
+      d.keep(d.lh(10.5) + d.measure(G[1], 9) + d.measure(`Schatten: ${G[2]} · Gabe: ${G[3]} · Siddhi: ${G[4]}`, 8.5) + d.measure(who, 8));
       d.h3(`Tor ${g} · ${G[0]}`, st.p && st.d ? 'bewusst + unbewusst' : st.p ? 'bewusst' : 'unbewusst');
       d.p(G[1], { size: 9, gap: 0.5 });
       d.p(`Schatten: ${G[2]} · Gabe: ${G[3]} · Siddhi: ${G[4]}`, { size: 8.5, color: MUTED, gap: 0.5 });
@@ -150,6 +159,7 @@ export async function chartReport(profile: Profile, detail: boolean): Promise<Bl
     d.h2('Variablen');
     (['digestion', 'environment', 'motivation', 'perspective'] as const).forEach((k) => {
       const v = chart.variables[k], V = C.VARIABLES[k];
+      d.keep(d.lh(10.5) + d.measure(v.dir === 'L' ? V.L : V.R, 9));
       d.h3(`${V.name}: ${V.colors[v.color - 1]} · Pfeil ${v.dir === 'L' ? 'links' : 'rechts'}`, `${V.from} · Farbe ${v.color}, Ton ${v.tone}`);
       d.p(v.dir === 'L' ? V.L : V.R, { size: 9 });
     });
@@ -157,13 +167,13 @@ export async function chartReport(profile: Profile, detail: boolean): Promise<Bl
   }
   d.h2('Hinweis');
   d.p('Human Design ist ein spirituelles Selbstreflexionssystem und wissenschaftlich nicht belegt. Die Texte sind Denkanstöße und ersetzen keine medizinische oder psychologische Beratung. Berechnet lokal mit geozentrischen, scheinbaren Positionen und wahrem Mondknoten.', { size: 8.5, color: MUTED });
-  d.footer(profile.name || 'Report');
+  d.footer(nameOf(profile.name, 'Report'));
   return d.blob();
 }
 
 export async function relationReport(a: Profile, b: Profile): Promise<Blob> {
   const A = chartFor(a).chart, B = chartFor(b).chart, res = composite(A, B);
-  const nA = a.name || 'Person A', nB = b.name || 'Person B';
+  const nA = nameOf(a.name, 'Person A'), nB = nameOf(b.name, 'Person B');
   const d = new Doc(`Beziehungs-Report – ${nA} & ${nB}`);
   cover(d, 'Beziehungs-Report', `${nA} & ${nB}`, `${C.TYPES[A.type].name} ${A.profile} · ${C.TYPES[B.type].name} ${B.profile}`);
   const marks = marksFrom([{ mark: 'p', gates: res.gatesA }, { mark: 'b', gates: res.gatesB }]);
@@ -178,7 +188,7 @@ export async function relationReport(a: Profile, b: Profile): Promise<Blob> {
   KINDS.forEach(([k, n, txt]) => {
     const l = res.channels.filter((x) => x.kind === k); if (!l.length) return;
     d.h2(`${n} (${l.length})`); d.p(txt, { color: MUTED, size: 9 });
-    l.forEach((x) => { const [cn, , mean] = C.CHANNELS[x.key]; d.h3(`${x.key} · ${cn}`, k === 'electromagnetic' ? `${nA}: Tor ${res.gatesA.has(x.a) ? x.a : x.b} · ${nB}: Tor ${res.gatesA.has(x.a) ? x.b : x.a}` : k === 'companionship' ? 'bei beiden' : `Kanal von ${x.owner === 'A' ? nA : nB}`); d.p(mean, { size: 9 }); });
+    l.forEach((x) => { const [cn, , mean] = C.CHANNELS[x.key]; d.keep(d.lh(10.5) + d.measure(mean, 9)); d.h3(`${x.key} · ${cn}`, k === 'electromagnetic' ? `${nA}: Tor ${res.gatesA.has(x.a) ? x.a : x.b} · ${nB}: Tor ${res.gatesA.has(x.a) ? x.b : x.a}` : k === 'companionship' ? 'bei beiden' : `Kanal von ${x.owner === 'A' ? nA : nB}`); d.p(mean, { size: 9 }); });
   });
   d.h2('Zentren');
   if (res.sharedCenters.length) d.p(`Bei beiden definiert: ${res.sharedCenters.map((c) => C.CENTERS[c].name).join(', ')}.`);
@@ -194,7 +204,7 @@ export async function relationReport(a: Profile, b: Profile): Promise<Blob> {
 
 export async function transitReport(profile: Profile, when: Date): Promise<Blob> {
   const { chart } = chartFor(profile), transit = activationsAt(when), pt = personalTransit(chart, transit);
-  const d = new Doc(`Transit-Report – ${profile.name || 'Ohne Namen'}`);
+  const d = new Doc(`Transit-Report – ${nameOf(profile.name)}`);
   const day = when.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + when.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   cover(d, 'Transit-Report', profile.name, day);
   const sun = transit[0];
@@ -205,7 +215,7 @@ export async function transitReport(profile: Profile, when: Date): Promise<Blob>
   d.h2(`Tagesenergie: Tor ${sun.gate} · ${C.GATES[sun.gate][0]}`); d.p(C.GATES[sun.gate][1]); d.p(`Schatten: ${C.GATES[sun.gate][2]} · Gabe: ${C.GATES[sun.gate][3]} · Siddhi: ${C.GATES[sun.gate][4]}`, { color: MUTED, size: 9 });
   d.h2('Für dich');
   if (!pt.newChannels.length && !pt.echoes.length) d.p('Zu diesem Zeitpunkt vervollständigen keine Transite einen deiner Kanäle.');
-  pt.newChannels.forEach((c) => { d.h3(`Kanal ${c.key} · ${C.CHANNELS[c.key][0]}`, c.by.join(', ')); d.p(`${c.viaTransitOnly ? 'Entsteht ganz durch Transite.' : 'Ergänzt ein hängendes Tor aus deinem Chart.'} ${C.CHANNELS[c.key][2]}`, { size: 9 }); });
+  pt.newChannels.forEach((c) => { d.keep(d.lh(10.5) + d.measure(C.CHANNELS[c.key][2], 9) + 6); d.h3(`Kanal ${c.key} · ${C.CHANNELS[c.key][0]}`, c.by.join(', ')); d.p(`${c.viaTransitOnly ? 'Entsteht ganz durch Transite.' : 'Ergänzt ein hängendes Tor aus deinem Chart.'} ${C.CHANNELS[c.key][2]}`, { size: 9 }); });
   if (pt.echoes.length) { d.h3('Verstärkte Tore'); pt.echoes.forEach((a) => d.bullet(`Tor ${a.gate} (${C.GATES[a.gate][0]}) durch ${PLANETS.find((p) => p.id === a.planet)!.name}`)); }
   if (pt.newCenters.length) d.p(`Vorübergehend definiert: ${pt.newCenters.map((c) => C.CENTERS[c].name).join(', ')}.`);
   d.h2('Alle Planeten');
@@ -214,12 +224,17 @@ export async function transitReport(profile: Profile, when: Date): Promise<Blob>
   return d.blob();
 }
 
-/** Teilen (iOS-Teilen-Menü) oder herunterladen. */
-export async function deliver(blob: Blob, filename: string): Promise<'shared' | 'downloaded'> {
-  const file = new File([blob], filename, { type: 'application/pdf' });
+/** Kann das Gerät Dateien über das Teilen-Menü weitergeben (iPhone, iPad, Android)? */
+export function canShareFile(blob: Blob, filename: string) {
   const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
-  if (nav.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: filename }); return 'shared'; } catch (e) { if ((e as Error).name === 'AbortError') return 'shared'; } }
+  try { return !!nav.canShare?.({ files: [new File([blob], filename, { type: 'application/pdf' })] }); } catch { return false; }
+}
+/** Muss direkt aus einem Tipp heraus aufgerufen werden (sonst blockiert Safari das Teilen-Menü). */
+export async function sharePdf(blob: Blob, filename: string): Promise<'shared' | 'cancelled' | 'failed'> {
+  try { await navigator.share({ files: [new File([blob], filename, { type: 'application/pdf' })], title: filename }); return 'shared'; }
+  catch (e) { return (e as Error).name === 'AbortError' ? 'cancelled' : 'failed'; }
+}
+export function downloadPdf(blob: Blob, filename: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
-  return 'downloaded';
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }

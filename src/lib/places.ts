@@ -3,7 +3,7 @@
  * (~28 000 Orte mit Zeitzone), der erst bei Bedarf geladen wird und danach offline im Cache liegt.
  */
 import { CITIES } from '../data/cities';
-import { isValidTz } from '../engine/time';
+import { resolveTz } from '../engine/time';
 import { countryName } from '../i18n';
 
 export interface Place { name: string; country: string; cc: string; tz: string; label: string; world: boolean; k: string }
@@ -17,7 +17,7 @@ const multiZone = new Set<string>();
 export function loadWorld(): Promise<Place[]> {
   if (WORLD) return Promise.resolve(WORLD);
   loading ||= import('../data/places.gen').then(({ PLACES, ZONES }) => {
-    const valid = ZONES.map((z) => (isValidTz(z) ? z : null));
+    const valid = ZONES.map((z) => resolveTz(z));
     const zonesByCountry = new Map<string, Set<string>>();
     const out: Place[] = [];
     for (const line of PLACES.split('\n')) {
@@ -47,21 +47,28 @@ export function searchPlaces(q: string, limit = 8): Place[] {
   if (!n) return [];
   const score = (p: Place) => (p.k === n ? 0 : p.k.startsWith(n) ? 1 : p.k.split(' ').some((w) => w.startsWith(n)) ? 2 : p.k.includes(n) ? 3 : 9);
   const res: { p: Place; s: number; i: number }[] = [];
+  let partial = 0;
   CURATED.forEach((p, i) => { const s = score(p); if (s < 9) res.push({ p, s, i }); });
   if (WORLD) {
     const seen = new Set(res.map((r) => r.p.k + '|' + r.p.tz));
     for (let i = 0; i < WORLD.length; i++) {
       const p = WORLD[i]; if (n.length < 2 && !p.k.startsWith(n)) continue;
-      const s = score(p); if (s >= 9) continue;
+      const s = score(p); if (s >= 9 || (s === 3 && partial >= 300)) continue;
       if (seen.has(p.k + '|' + p.tz)) continue; // z. B. „Bangkok“ aus beiden Listen
+      if (s === 3) partial++;
       res.push({ p, s, i: 10000 + i });
-      if (res.length > 400) break;
     }
   }
   return res.sort((a, b) => a.s - b.s || a.i - b.i).slice(0, limit).map((r) => r.p);
 }
-/** Exakter Treffer für Freitext (Name oder „Name, Land“). */
-export function exactPlace(q: string): Place | null {
+/**
+ * Freitext eindeutig auflösen (Name oder „Name, Land“). Gibt es mehrere gleichnamige Orte mit
+ * unterschiedlicher Zeitzone, ist das Ergebnis „ambiguous“ – dann muss aus der Liste gewählt werden.
+ */
+export function exactPlace(q: string): Place | 'ambiguous' | null {
   const n = norm(q);
-  return CURATED.find((p) => p.k === n) ?? WORLD?.find((p) => norm(p.label) === n || p.k === n) ?? null;
+  const byLabel = WORLD?.filter((p) => norm(p.label) === n) ?? [];
+  const hits = byLabel.length ? byLabel : [...CURATED.filter((p) => p.k === n), ...(WORLD?.filter((p) => p.k === n) ?? [])];
+  if (!hits.length) return null;
+  return new Set(hits.map((p) => p.tz)).size === 1 ? hits[0] : 'ambiguous';
 }

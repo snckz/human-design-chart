@@ -11,6 +11,8 @@ import { fmtDate } from '../i18n';
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+/** Ob ein Eintrag zum Profil gehört (Einträge ohne Profil zählen nur, wenn es genau ein Profil gibt). */
+export const belongsTo = (e: JournalEntry, profileId: string, profileCount: number) => e.profileId === profileId || (e.profileId === null && profileCount <= 1);
 export function skyFor(day: string) {
   const today = dayKey(new Date()) === day;
   const a = activationsAt(today ? new Date() : dayDate(day));
@@ -38,7 +40,7 @@ function Scale({ label, value, onChange, names }: { label: string; value: number
   );
 }
 
-function Editor({ entry, profileId, chart }: { entry?: JournalEntry; profileId: string; chart: Chart }) {
+function Editor({ entry, profileId, chart }: { entry?: JournalEntry; profileId: string | null; chart: Chart }) {
   const all = useStore((s) => s.journal);
   const [day, setDay] = useState(entry?.day ?? dayKey(new Date()));
   const [text, setText] = useState(entry?.text ?? '');
@@ -57,13 +59,13 @@ function Editor({ entry, profileId, chart }: { entry?: JournalEntry; profileId: 
     if (!text.trim() && !mood && !energy) { setErr('Schreib ein paar Worte oder wähle Stimmung bzw. Energie.'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { setErr('Bitte wähle ein Datum.'); return; }
     const pending = tagIn.trim() ? [...tags, tagIn.replace(/[#,]/g, '').trim().slice(0, 24)] : tags;
-    saveEntry({ id: entry?.id, day, text: text.trim(), mood, energy, tags: [...new Set(pending)].slice(0, 12), sky, profileId: entry?.profileId ?? profileId, prompt: usedPrompt || undefined });
+    saveEntry({ id: entry?.id, day, text: text.trim(), mood, energy, tags: [...new Set(pending)].slice(0, 12), sky, profileId: entry ? entry.profileId : profileId, prompt: usedPrompt || undefined });
     sheet.close(); toast(entry ? 'Eintrag aktualisiert' : 'Eintrag gespeichert');
   };
   const sunGate = +sky.sun.split('.')[0];
   return (
     <form class="form" onSubmit={save} novalidate>
-      <div class="field"><label for="j-day">Datum</label><input id="j-day" type="date" value={day} max={dayKey(new Date())} onInput={(e) => setDay((e.target as HTMLInputElement).value)} /></div>
+      <div class="field"><label for="j-day">Datum</label><input id="j-day" type="date" value={day} max={dayKey(new Date())} onInput={(e) => { const v = (e.target as HTMLInputElement).value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(+dayDate(v))) setDay(v); }} /></div>
       <p class="hint" style={{ margin: '-6px 0 4px' }}>Tagesenergie: Sonne {sky.sun} · {C.GATES[sunGate]?.[0]} · Mond {sky.moon}</p>
       <div class="card flat" style={{ padding: 'var(--s-3) var(--s-4)' }}>
         <span class="eyebrow">Impuls</span>
@@ -87,7 +89,7 @@ function Editor({ entry, profileId, chart }: { entry?: JournalEntry; profileId: 
   );
 }
 
-export function openEditor(profileId: string, chart: Chart, entry?: JournalEntry) {
+export function openEditor(profileId: string | null, chart: Chart, entry?: JournalEntry) {
   sheet.open({ title: entry ? 'Eintrag bearbeiten' : 'Neuer Eintrag', eyebrow: 'Journal', key: 'jed' + (entry?.id ?? Date.now()), body: <Editor entry={entry} profileId={profileId} chart={chart} /> });
 }
 function openEntry(id: string, chart: Chart) {
@@ -107,7 +109,7 @@ function EntryView({ id, chart }: { id: string; chart: Chart }) {
       {e.text ? e.text.split(/\n{2,}/).map((p, i) => <p key={i} style={{ whiteSpace: 'pre-wrap' }}>{p}</p>) : <p class="muted">Ohne Notiz.</p>}
       {e.tags.length > 0 && <div class="tags">{e.tags.map((t) => <span class="tag" key={t}>#{t}</span>)}</div>}
       <div class="row2" style={{ marginTop: 20 }}>
-        <button type="button" class="btn" onClick={() => openEditor(e.profileId ?? '', chart, e)}><Pencil />Bearbeiten</button>
+        <button type="button" class="btn" onClick={() => openEditor(e.profileId, chart, e)}><Pencil />Bearbeiten</button>
         <button type="button" class="btn" onClick={() => confirmSheet('Eintrag löschen?', 'Der Eintrag wird von diesem Gerät entfernt.', 'Löschen', () => { deleteEntry(e.id); toast('Eintrag gelöscht'); })}><Trash2 />Löschen</button>
       </div>
     </div>
@@ -120,9 +122,9 @@ export function Journal({ profile, chart, param }: { profile: Profile; chart: Ch
   const [tag, setTag] = useState<string | null>(null);
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const opened = useRef(false);
-  if (param === 'neu' && !opened.current) { opened.current = true; setTimeout(() => openEditor(profile.id, chart), 50); }
+  if (param === 'neu' && !opened.current) { opened.current = true; history.replaceState(null, '', '#journal'); setTimeout(() => openEditor(profile.id, chart), 50); }
   const todaySun = useMemo(() => activationsAt(new Date())[0].gate, []);
-  const scoped = useMemo(() => journal.filter((e) => scope === 'all' || e.profileId === profile.id || (e.profileId === null && profiles.length <= 1)), [journal, scope, profile.id, profiles.length]);
+  const scoped = useMemo(() => journal.filter((e) => scope === 'all' || belongsTo(e, profile.id, profiles.length)), [journal, scope, profile.id, profiles.length]);
   const tags = useMemo(() => { const m = new Map<string, number>(); scoped.forEach((e) => e.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1))); return [...m].sort((a, b) => b[1] - a[1]).map(([t]) => t); }, [scoped]);
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();

@@ -51,7 +51,12 @@ function Player({ m, onExit }: { m: MeditationDef; onExit: () => void }) {
   };
   const [phase, setPhase] = useState(phaseAt(0));
 
+  const running = useRef(false), logged = useRef(false);
   const releaseLock = () => { try { lock.current?.release?.(); } catch { /* egal */ } lock.current = null; };
+  const requestLock = async () => {
+    try { const l = await (navigator as any).wakeLock?.request('screen'); if (running.current && !lock.current) lock.current = l; else l?.release?.(); } catch { /* nicht unterstützt */ }
+  };
+  const elapsedNow = () => base.current + (running.current ? (performance.now() - startAt.current) / 1000 : 0);
   const tick = () => {
     const e = base.current + (performance.now() - startAt.current) / 1000;
     if (e >= total) { setElapsed(total); finish(total); return; }
@@ -66,18 +71,21 @@ function Player({ m, onExit }: { m: MeditationDef; onExit: () => void }) {
   };
   const start = async () => {
     if (state === 'ready' && settings.bell) bell();
-    startAt.current = performance.now(); setState('run'); raf.current = requestAnimationFrame(tick);
-    try { lock.current = await (navigator as any).wakeLock?.request('screen'); } catch { /* nicht unterstützt */ }
+    startAt.current = performance.now(); running.current = true; setState('run'); raf.current = requestAnimationFrame(tick);
+    requestLock();
   };
-  const pause = () => { cancelAnimationFrame(raf.current); base.current += (performance.now() - startAt.current) / 1000; setState('pause'); releaseLock(); };
+  const pause = () => { cancelAnimationFrame(raf.current); base.current = elapsedNow(); running.current = false; setState('pause'); releaseLock(); };
   const finish = (sec: number) => {
-    cancelAnimationFrame(raf.current); releaseLock(); setState('done');
+    cancelAnimationFrame(raf.current); running.current = false; releaseLock(); setState('done');
     if (settings.bell) bell();
-    logSession(m.id, sec);
+    if (!logged.current) { logged.current = true; logSession(m.id, sec); }
   };
-  const stopEarly = () => { const sec = state === 'run' ? base.current + (performance.now() - startAt.current) / 1000 : base.current; finish(sec); setElapsed(sec); };
-  const reset = () => { cancelAnimationFrame(raf.current); base.current = 0; setElapsed(0); setState('ready'); setPhase(phaseAt(0)); if (circle.current) circle.current.style.transform = 'scale(0.55)'; };
-  useEffect(() => () => { cancelAnimationFrame(raf.current); releaseLock(); }, []);
+  const stopEarly = () => { const sec = elapsedNow(); finish(sec); setElapsed(sec); };
+  const reset = () => { cancelAnimationFrame(raf.current); base.current = 0; running.current = false; logged.current = false; setElapsed(0); setState('ready'); setPhase(phaseAt(0)); if (circle.current) circle.current.style.transform = 'scale(0.55)'; };
+  // Seite verlassen (z. B. über die Tab-Leiste): laufende Sitzung trotzdem protokollieren
+  useEffect(() => () => { cancelAnimationFrame(raf.current); const sec = elapsedNow(); running.current = false; releaseLock(); if (sec > 0 && !logged.current) { logged.current = true; logSession(m.id, sec); } }, []);
+  // iOS gibt den Wake Lock im Hintergrund frei – beim Zurückkehren neu anfordern
+  useEffect(() => { const f = () => { if (!document.hidden && running.current && !lock.current) requestLock(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
 
   const stepIdx = Math.min(m.steps.length - 1, Math.floor((elapsed / total) * m.steps.length));
   const left = Math.max(0, Math.ceil(total - elapsed));
@@ -91,7 +99,7 @@ function Player({ m, onExit }: { m: MeditationDef; onExit: () => void }) {
       <p class="text2">{m.sub}</p>
       {state === 'ready' && (
         <div class="chips" role="group" aria-label="Dauer" style={{ margin: '12px 0' }}>
-          {[3, 5, 8, 10, 15, 20].map((n) => <button type="button" class="chip" key={n} aria-pressed={minutes === n} onClick={() => setMinutes(n)}>{n} Min.</button>)}
+          {[...new Set([3, 5, m.minutes, 10, 15, 20])].sort((x, y) => x - y).map((n) => <button type="button" class="chip" key={n} aria-pressed={minutes === n} onClick={() => setMinutes(n)}>{n} Min.</button>)}
         </div>
       )}
       <div class="breath" aria-hidden="true">

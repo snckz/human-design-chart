@@ -8,6 +8,7 @@ import { openAuthority, openChannel, openGate, openProfile, openType } from '../
 import { dailyImpulse, greeting, personalTransit } from '../lib/analysis';
 import { go } from '../lib/router';
 import { useStore, type Profile } from '../lib/store';
+import { belongsTo } from './Journal';
 
 const fmtDay = new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const fmtWhen = (d: Date) => { const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); const t = d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }); return days === 0 ? `heute, ${t}` : days === 1 ? `morgen, ${t}` : `${d.toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'short' })}, ${t}`; };
@@ -25,7 +26,7 @@ export function Today({ profile, chart }: { profile: Profile; chart: Chart }) {
   const marks = useMemo(() => marksFrom([{ mark: 'd', gates: chart.des.map((a) => a.gate) }, { mark: 'p', gates: chart.pers.map((a) => a.gate) }, { mark: 't', gates: transit.map((a) => a.gate) }]), [chart, transit]);
   const T = C.TYPES[chart.type];
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const todayEntry = useStore((s) => s.journal.some((e) => e.day === todayKey && (e.profileId === profile.id || e.profileId === null)));
+  const todayEntry = useStore((s) => s.journal.some((e) => e.day === todayKey && belongsTo(e, profile.id, s.profiles.length)));
 
   return (
     <div class="page">

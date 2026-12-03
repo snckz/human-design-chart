@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { compute, type Chart } from '../engine/hd';
-import { localToUTC, isValidTz, type TzNote } from '../engine/time';
+import { localToUTC, isValidTz, resolveTz, type TzNote } from '../engine/time';
 import { LOCALES, type Locale } from '../i18n';
 
 export interface BirthData { y: number; mo: number; d: number; h: number; mi: number; tz: string; place: string; noTime: boolean }
@@ -28,7 +28,7 @@ export function cleanProfile(raw: any): Profile | null {
   if (!raw || typeof raw !== 'object') return null;
   const p: Profile = {
     id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 40) : uid(), name: String(raw.name ?? '').slice(0, 60).trim(),
-    y: +raw.y, mo: +raw.mo, d: +raw.d, h: +raw.h, mi: +raw.mi, tz: String(raw.tz ?? ''), place: String(raw.place ?? '').slice(0, 80),
+    y: +raw.y, mo: +raw.mo, d: +raw.d, h: +raw.h, mi: +raw.mi, tz: resolveTz(String(raw.tz ?? '')) ?? String(raw.tz ?? ''), place: String(raw.place ?? '').slice(0, 80),
     noTime: !!raw.noTime, favorite: !!raw.favorite, createdAt: Number.isFinite(+raw.createdAt) ? +raw.createdAt : Date.now(),
     note: raw.note ? String(raw.note).slice(0, 500) : undefined,
     group: raw.group ? String(raw.group).slice(0, 30).trim() || undefined : undefined,
@@ -45,7 +45,7 @@ export function cleanEntry(raw: any): JournalEntry | null {
   const text = String(raw.text ?? '').slice(0, 8000);
   const now = Date.now();
   return { id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 40) : uid(), day: raw.day, createdAt: Number.isFinite(+raw.createdAt) ? +raw.createdAt : now, updatedAt: Number.isFinite(+raw.updatedAt) ? +raw.updatedAt : now,
-    profileId: typeof raw.profileId === 'string' ? raw.profileId.slice(0, 40) : null, text, mood: scale(raw.mood), energy: scale(raw.energy),
+    profileId: typeof raw.profileId === 'string' && raw.profileId ? raw.profileId.slice(0, 40) : null, text, mood: scale(raw.mood), energy: scale(raw.energy),
     tags: (Array.isArray(raw.tags) ? raw.tags : []).map(tag).filter(Boolean).slice(0, 12), sky: sky(raw.sky), prompt: raw.prompt ? String(raw.prompt).slice(0, 300) : undefined };
 }
 export function cleanSession(raw: any): MedSession | null {
@@ -91,9 +91,13 @@ const same = (a: BirthData & { name?: string }, b: BirthData & { name?: string }
 
 let state: State = load();
 const subs = new Set<() => void>();
-let storageOk = true;
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; } catch { storageOk = false; } }
-export const isStorageOk = () => storageOk;
+let storageOk: 'ok' | 'blocked' | 'full' = 'ok';
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = 'ok'; }
+  catch (e) { const n = (e as DOMException)?.name; storageOk = n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || (e as DOMException)?.code === 22 ? 'full' : 'blocked'; }
+}
+export const isStorageOk = () => storageOk === 'ok';
+export const storageProblem = () => storageOk;
 export function getState() { return state; }
 export function setState(fn: (s: State) => State) { state = fn(state); persist(); subs.forEach((f) => f()); }
 export function useStore<T>(sel: (s: State) => T): T {

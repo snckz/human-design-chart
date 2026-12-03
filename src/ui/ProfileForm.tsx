@@ -57,8 +57,10 @@ export function ProfileForm({ initial, submitLabel, onSubmit, nameRequired, extr
   const matches = useMemo(() => { const q = place.trim(); if (!q || q === picked) return []; return searchPlaces(q); }, [place, picked, world]);
   const pick = (m: Place) => { setPlace(m.label); setPicked(m.label); setTz(m.tz); setManualTz(false); setOpen(false); setErr((e) => ({ ...e, place: '' })); };
 
+  const [busy, setBusy] = useState(false);
   const submit = async (e: Event) => {
     e.preventDefault();
+    if (busy) return;
     const er: Record<string, string> = {};
     if (nameRequired && !name.trim()) er.name = 'Bitte gib einen Namen ein.';
     const [y, mo, d] = date.split('-').map(Number);
@@ -67,9 +69,10 @@ export function ProfileForm({ initial, submitLabel, onSubmit, nameRequired, extr
     if (!noTime && !time) er.time = 'Bitte gib die Uhrzeit ein – oder wähle „Uhrzeit unbekannt“.';
     let finalTz = tz, finalPlace = picked;
     if (place.trim() && place.trim() !== picked) {
-      if (!worldReady()) { try { await loadWorld(); setWorld('ready'); } catch { /* nur kuratierte Liste */ } }
+      if (!worldReady()) { setBusy(true); try { await loadWorld(); setWorld('ready'); } catch { /* nur kuratierte Liste */ } finally { setBusy(false); } }
       const exact = exactPlace(place.trim());
-      if (exact) { finalTz = exact.tz; finalPlace = exact.label; }
+      if (exact === 'ambiguous' && !manualTz) { er.place = 'Mehrere Orte heißen so – bitte wähle den richtigen aus der Liste.'; setOpen(true); }
+      else if (exact && exact !== 'ambiguous') { finalTz = exact.tz; finalPlace = exact.label; }
       else if (manualTz) finalPlace = place.trim();
       else { er.place = 'Ort nicht gefunden. Wähle einen Vorschlag oder stelle die Zeitzone deines Geburtsorts unten ein.'; setShowTz(true); }
     }
@@ -124,7 +127,7 @@ export function ProfileForm({ initial, submitLabel, onSubmit, nameRequired, extr
       {gap === 'gap' && <p class="note warn">Diese Uhrzeit gab es wegen der Umstellung auf Sommerzeit nicht – sie wird um eine Stunde vorgerückt. Bitte prüfe die Geburtszeit.</p>}
       {gap === 'ambiguous' && <p class="note warn">Diese Uhrzeit gab es wegen der Zeitumstellung zweimal – berechnet wird die erste (Sommerzeit).</p>}
       {extras && <div class="field"><label for="pf-group">Gruppe (optional)</label><input id="pf-group" list="pf-groups" value={group} maxLength={30} placeholder="z. B. Familie" autoComplete="off" onInput={(e) => setGroup((e.target as HTMLInputElement).value)} /><datalist id="pf-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist></div>}
-      <button class="btn primary block" type="submit">{submitLabel}</button>
+      <button class="btn primary block" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Ortsliste wird geladen …' : submitLabel}</button>
     </form>
   );
 }

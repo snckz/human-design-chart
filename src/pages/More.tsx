@@ -61,7 +61,7 @@ export function Profiles({ param }: { param: string }) {
   const [grp, setGrp] = useState<string | null>(null);
   const groups = useMemo(() => groupsOf(profiles), [profiles]);
   const opened = useRef(false);
-  if (param === 'neu' && !opened.current) { opened.current = true; setTimeout(openNewProfile, 50); }
+  if (param === 'neu' && !opened.current) { opened.current = true; history.replaceState(null, '', '#profile'); setTimeout(openNewProfile, 50); }
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
     return profiles.filter((p) => (!n || (p.name || '').toLowerCase().includes(n) || (p.place || '').toLowerCase().includes(n) || (p.group || '').toLowerCase().includes(n))
@@ -143,12 +143,12 @@ export function SettingsPage() {
   const doExport = async () => {
     const blob = new Blob([exportData()], { type: 'application/json' }), name = `human-design-chart-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
     const f = new File([blob], name, { type: 'application/json' }), nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
-    if (nav.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Datensicherung' }); return; } catch { /* Download */ } }
+    if (nav.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Datensicherung' }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Sicherung gespeichert');
   };
   const doImport = async (e: Event) => {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
-    if (f.size > 2_000_000) { toast('Datei zu groß'); return; }
+    if (f.size > 25_000_000) { toast('Datei zu groß'); return; }
     try { const r = importData(await f.text()); toast(`${r.added} Profile übernommen${r.skipped ? `, ${r.skipped} übersprungen` : ''}${r.entries ? ` · ${r.entries} Journal-Einträge` : ''}`); } catch (er) { toast(er instanceof SyntaxError ? 'Die Datei ist keine gültige Sicherung.' : (er as Error).message || 'Datei konnte nicht gelesen werden'); }
     (e.target as HTMLInputElement).value = '';
   };
@@ -167,7 +167,10 @@ export function SettingsPage() {
         </div>
       </Section>
       <Section title={t('settings.language')}>
-        <div class="field"><label for="lang">App-Sprache</label><select id="lang" value={s.locale} onChange={(e) => setSettings({ locale: (e.target as HTMLSelectElement).value as Locale })}>{LOCALES.map((l) => <option key={l} value={l}>{LOCALE_NAMES[l]}</option>)}</select><div class="hint">{t('settings.language.hint')}</div></div>
+        {LOCALES.length > 1
+          ? <div class="field"><label for="lang">App-Sprache</label><select id="lang" value={s.locale} onChange={(e) => setSettings({ locale: (e.target as HTMLSelectElement).value as Locale })}>{LOCALES.map((l) => <option key={l} value={l}>{LOCALE_NAMES[l]}</option>)}</select></div>
+          : <div class="list"><Row title="App-Sprache" end={<span>{t('settings.language.current')}</span>} /></div>}
+        <p class="hint" style={{ marginTop: 8 }}>{t('settings.language.hint')}</p>
       </Section>
       <Section title="Profile">
         <div class="field"><label for="def-p">Standardprofil beim Start</label><select id="def-p" value={defaultId ?? ''} onChange={(e) => setDefault((e.target as HTMLSelectElement).value)}>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name || 'Ohne Namen'}</option>)}</select></div>
