@@ -47,18 +47,18 @@ async def main():
         # 8) Akademie-Suche
         await pg.goto(U + '#akademie'); await pg.wait_for_timeout(600)
         await pg.fill('input[type=search]', 'Wellenlänge'); await pg.wait_for_timeout(300)
-        check('Akademie-Suche', '16-48' in await pg.inner_text('.list'))
+        check('Akademie-Suche', '16-48' in await pg.inner_text('#main .list'))
         # 9) Einstellungen: Hell
         await pg.goto(U + '#einstellungen'); await pg.wait_for_timeout(500)
         await pg.get_by_role('button', name='Hell').tap(); await pg.wait_for_timeout(200)
         check('Light Mode aktiv', await pg.evaluate("document.documentElement.dataset.theme") == 'light')
         # 10) Profil löschen
         await pg.goto(U + '#profile'); await pg.wait_for_timeout(500)
-        n0 = await pg.locator('.list .row').count()
-        await pg.locator('.list .row').filter(has_text='Alt').tap(); await pg.wait_for_timeout(400)
+        n0 = await pg.locator('#main .list .row').count()
+        await pg.locator('#main .list .row').filter(has_text='Alt').tap(); await pg.wait_for_timeout(400)
         await pg.get_by_role('button', name='Löschen').tap(); await pg.wait_for_timeout(500)
         await pg.locator('.sheet .btn.danger').tap(); await pg.wait_for_timeout(500)
-        check('Profil gelöscht', await pg.locator('.list .row').count() == n0 - 1)
+        check('Profil gelöscht', await pg.locator('#main .list .row').count() == n0 - 1)
         # 11) Neu laden: Daten bleiben
         await pg.reload(); await pg.wait_for_timeout(1500)
         check('Persistenz nach Neuladen', 'Carmen' in await pg.inner_text('body'))

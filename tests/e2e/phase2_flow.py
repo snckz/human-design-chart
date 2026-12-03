@@ -46,7 +46,7 @@ async def main():
         await pg.goto(U + '#profile'); await pg.wait_for_timeout(500)
         check('Gruppen-Chips', await pg.get_by_role('button', name='Familie', exact=True).count() == 1)
         await pg.get_by_role('button', name='Familie', exact=True).tap(); await pg.wait_for_timeout(200)
-        check('Gruppenfilter', await pg.locator('.list .row').count() == 1)
+        check('Gruppenfilter', await pg.locator('#main .list .row').count() == 1)
         await shot('04-profile')
         # Mehrdeutiger Ort ohne Auswahl wird nicht still aufgelöst
         await pg.get_by_role('button', name='Neues Profil').first.tap(); await pg.wait_for_timeout(500)
@@ -69,7 +69,7 @@ async def main():
         txt = await pg.inner_text('main')
         check('Journal-Eintrag gespeichert', 'Einladung' in txt and '#Arbeit' in txt)
         await shot('07-journal-liste')
-        await pg.locator('.list .row').filter(has_text='Einladung').first.tap(); await pg.wait_for_timeout(500)
+        await pg.locator('#main .list .row').filter(has_text='Einladung').first.tap(); await pg.wait_for_timeout(500)
         check('Eintrag-Ansicht mit Tagesenergie', 'Sonne' in await pg.inner_text('.sheet'))
         await pg.get_by_role('button', name='Löschen').tap(); await pg.wait_for_timeout(500)
         await pg.locator('.sheet').get_by_role('button', name='Löschen').last.tap(); await pg.wait_for_timeout(700)
