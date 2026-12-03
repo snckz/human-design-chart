@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { Orbit, Heart, BookOpen, ArrowRight } from 'lucide-preact';
+import { Orbit, Heart, BookOpen, ArrowRight, NotebookPen, Wind } from 'lucide-preact';
 import { activationsAt, nextGateChange, type Chart } from '../engine/hd';
 import * as C from '../data/content.de';
 import { Bodygraph, marksFrom, usePalette } from '../ui/Bodygraph';
@@ -24,6 +24,8 @@ export function Today({ profile, chart }: { profile: Profile; chart: Chart }) {
   const next = useMemo(() => ({ sun: nextGateChange('sun', now), moon: nextGateChange('moon', now, 3) }), [Math.floor(now.getTime() / 600000)]);
   const marks = useMemo(() => marksFrom([{ mark: 'd', gates: chart.des.map((a) => a.gate) }, { mark: 'p', gates: chart.pers.map((a) => a.gate) }, { mark: 't', gates: transit.map((a) => a.gate) }]), [chart, transit]);
   const T = C.TYPES[chart.type];
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const todayEntry = useStore((s) => s.journal.some((e) => e.day === todayKey && (e.profileId === profile.id || e.profileId === null)));
 
   return (
     <div class="page">
@@ -84,6 +86,8 @@ export function Today({ profile, chart }: { profile: Profile; chart: Chart }) {
           </div>
           <Section title="Schnellzugriff">
             <div class="list">
+              <Row icon={<NotebookPen />} title={todayEntry ? 'Journal' : 'Heute notieren'} sub={todayEntry ? 'Eintrag für heute vorhanden' : 'Mit Impuls und Tagesenergie'} onClick={() => go('journal', todayEntry ? '' : 'neu')} />
+              <Row icon={<Wind />} title="Meditation" sub={`Tagestor ${sun.gate}, Typ und Autorität`} onClick={() => go('meditation')} />
               <Row icon={<Orbit />} title="Transite" sub="Planeten jetzt und Zeitreise" onClick={() => go('transite')} />
               <Row icon={<Heart />} title="Beziehungen" sub="Zwei Charts vergleichen" onClick={() => go('beziehungen')} />
               <Row icon={<BookOpen />} title="Akademie" sub="Grundlagen, Tore, Kanäle" onClick={() => go('akademie')} />

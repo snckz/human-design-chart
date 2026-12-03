@@ -131,7 +131,7 @@ export function openCross(chart: Chart) {
       {[['Persönlichkeit · Sonne', cg[0]], ['Persönlichkeit · Erde', cg[1]], ['Design · Sonne', cg[2]], ['Design · Erde', cg[3]]].map(([k, g]) => (
         <button type="button" class="row" key={k as string} onClick={() => openGate(chart, g as number)} style={{ paddingLeft: 0, paddingRight: 0 }}>
           <span class="gatebadge sm num">{g}</span><span class="t"><b>{C.GATES[g as number][0]}</b><small>{k} · Gabe: {C.GATES[g as number][3]}</small></span></button>))}
-      {!chart.crossName && <p class="note" style={{ marginTop: 12 }}>Für diese Kreuzart zeigt die App die Tore, aber noch keinen Eigennamen.</p>}
+      {!chart.crossName && <p class="note" style={{ marginTop: 12 }}>Diese Tor-Kombination passt zu keinem der klassischen Kreuznamen – angezeigt werden Winkel und Tore.</p>}
       <Actions article="kreuze-ueberblick" /></div>) });
 }
 export function openDefinition(chart: Chart) {

@@ -52,6 +52,27 @@ const RAC: [string, number[]][] = [
   ['der Durchdringung', [51, 57, 54, 53]], ['der Planung', [37, 40, 9, 16]], ['des Dienstes', [17, 18, 58, 52]], ['des schlafenden Phönix', [55, 59, 34, 20]],
   ['der Spannung', [39, 38, 21, 48]], ['des Unerwarteten', [27, 28, 41, 31]], ['der Ansteckung', [30, 29, 14, 8]], ['der Herrschaft', [45, 26, 22, 47]],
 ];
+/** Juxtapositionskreuze – benannt nach dem Tor der bewussten Sonne (64 Kreuze). */
+const JXT: Record<number, string> = {
+  1: 'der Selbstdarstellung', 2: 'des Antriebs', 3: 'der Mutation', 4: 'der Formulierung', 5: 'der Gewohnheiten', 6: 'des Konflikts', 7: 'der Interaktion', 8: 'des Beitrags',
+  9: 'des Fokus', 10: 'des Verhaltens', 11: 'der Ideen', 12: 'der Artikulation', 13: 'des Zuhörens', 14: 'der Ermächtigung', 15: 'der Extreme', 16: 'des Experimentierens',
+  17: 'der Meinungen', 18: 'der Korrektur', 19: 'des Bedürfnisses', 20: 'des Jetzt', 21: 'der Kontrolle', 22: 'der Anmut', 23: 'der Assimilation', 24: 'der Rationalisierung',
+  25: 'der Unschuld', 26: 'des Tricksters', 27: 'der Fürsorge', 28: 'des Risikos', 29: 'der Hingabe an Verpflichtungen', 30: 'der Schicksale', 31: 'des Einflusses', 32: 'der Bewahrung',
+  33: 'des Rückzugs', 34: 'der Kraft', 35: 'der Erfahrung', 36: 'der Krise', 37: 'der Abmachungen', 38: 'der Opposition', 39: 'der Provokation', 40: 'der Verweigerung',
+  41: 'der Fantasie', 42: 'der Vollendung', 43: 'der Einsicht', 44: 'der Wachsamkeit', 45: 'des Besitzes', 46: 'der glücklichen Fügung', 47: 'der Bedrückung', 48: 'der Tiefe',
+  49: 'der Prinzipien', 50: 'der Werte', 51: 'des Schocks', 52: 'der Stille', 53: 'der Anfänge', 54: 'des Ehrgeizes', 55: 'der Stimmungen', 56: 'der Anregung',
+  57: 'der Intuition', 58: 'der Vitalität', 59: 'der Strategie', 60: 'der Begrenzung', 61: 'des Denkens', 62: 'des Details', 63: 'der Zweifel', 64: 'der Verwirrung',
+};
+/** Linkswinklige Kreuze – je ein Paar gegenüberliegender Tore teilt sich ein Kreuz (32 Kreuze). */
+const LAX: [string, [number, number]][] = [
+  ['des Trotzes', [1, 2]], ['der Wünsche', [3, 50]], ['der Revolution', [4, 49]], ['der Trennung', [5, 35]], ['der Ebene', [6, 36]], ['der Masken', [7, 13]],
+  ['der Ungewissheit', [8, 14]], ['der Identifikation', [9, 16]], ['der Vorbeugung', [10, 15]], ['der Bildung', [11, 12]], ['des Umbruchs', [17, 18]], ['der Verfeinerung', [19, 33]],
+  ['der Dualität', [20, 34]], ['des Bestrebens', [21, 48]], ['des Informierens', [22, 47]], ['der Hingabe', [23, 43]], ['der Inkarnation', [24, 44]], ['der Heilung', [25, 46]],
+  ['der Konfrontation', [26, 45]], ['der Ausrichtung', [27, 28]], ['des Fleißes', [29, 30]], ['des Alpha', [31, 41]], ['der Begrenzung', [32, 42]], ['der Migration', [37, 40]],
+  ['des Individualismus', [38, 39]], ['des Weckrufs', [51, 57]], ['der Ansprüche', [52, 58]], ['der Zyklen', [53, 54]], ['des Geistes', [55, 59]], ['der Ablenkung', [56, 60]],
+  ['der Verdunkelung', [61, 62]], ['der Dominanz', [63, 64]],
+];
+export const CROSS_TABLES = { RAC, JXT, LAX };
 
 export interface Activation { planet: PlanetId; gate: number; line: number; color: number; tone: number; base: number; lon: number }
 export interface SidedActivation extends Activation { side: Side }
@@ -183,6 +204,11 @@ export function compute(utcDate: Date): Chart {
   if (angle === 'rac') {
     const fam = RAC.find(([, gs]) => gs.includes(ps.gate));
     if (fam && crossGates.every((g) => fam[1].includes(g))) crossName = 'Rechtwinkliges Kreuz ' + fam[0];
+  } else if (angle === 'jxt') {
+    crossName = 'Juxtapositionskreuz ' + JXT[ps.gate];
+  } else {
+    const fam = LAX.find(([, gs]) => gs.includes(ps.gate));
+    if (fam) crossName = 'Linkswinkliges Kreuz ' + fam[0];
   }
   const v = (a: Activation): Variable => ({ color: a.color, tone: a.tone, base: a.base, dir: a.tone <= 3 ? 'L' : 'R' });
   const bridges: Chart['bridges'] = [];

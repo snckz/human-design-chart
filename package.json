@@ -1,6 +1,6 @@
 {
   "name": "human-design-chart",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Human Design Chart – Chart-Berechnung, Transite, Beziehungen und Wissen. Lokal, KI-frei, ohne Betriebskosten.",
@@ -16,12 +16,15 @@
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "astronomy-engine": "^2.1.19",
+    "jspdf": "^4.2.1",
     "lucide-preact": "^1.86.0",
     "preact": "^11.2.0"
   },
   "devDependencies": {
+    "@photostructure/tz-lookup": "^11.8.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.11",
+    "all-the-cities": "^3.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

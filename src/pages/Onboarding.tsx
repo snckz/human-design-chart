@@ -30,7 +30,7 @@ export function Onboarding() {
       {step === 2 && <>
         <h1>Deine Geburtsdaten</h1>
         <p>Je genauer die Uhrzeit, desto genauer dein Chart. Sie steht meist in der Geburtsurkunde.</p>
-        <ProfileForm submitLabel="Chart berechnen" onSubmit={(v) => { addProfile({ ...v, name: v.name || 'Ich' }, true); go('chart'); }} />
+        <ProfileForm extras={false} submitLabel="Chart berechnen" onSubmit={(v) => { addProfile({ ...v, name: v.name || 'Ich' }, true); go('chart'); }} />
       </>}
       <div class="steps" aria-label={`Schritt ${step + 1} von 3`}>{[0, 1, 2].map((i) => <i key={i} class={i === step ? 'on' : ''} />)}</div>
       {step > 0 && <button class="btn ghost" type="button" onClick={() => setStep(step - 1)} style={{ marginTop: 8 }}>Zurück</button>}
